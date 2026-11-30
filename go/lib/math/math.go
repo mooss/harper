@@ -1,12 +1,20 @@
 package math
 
+import "errors"
+
 type numbers interface{ ~int64 | ~float64 | ~int }
 
 func Add[T numbers](l, r T) T { return l + r }
-func Div[T numbers](l, r T) T { return l / r } // Will panic on r == 0.
 func Mul[T numbers](l, r T) T { return l * r }
 func Sub[T numbers](l, r T) T { return l - r }
 func Neg[T numbers](x T) T    { return -x }
+
+func Div[T numbers](l, r T) (T, error) {
+	if r == 0 {
+		return r, errors.New("division by zero")
+	}
+	return l / r, nil
+}
 
 // Lt reports whether l is strictly less than t.
 func Lt[T numbers, B ~bool](l, t T) B { return l < t }

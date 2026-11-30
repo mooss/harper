@@ -18,7 +18,7 @@ func MkEnv() *typ.Env {
 		// Math //
 
 		"+": fun.Fold[typ.Builtin](math.Add[typ.Int], 1),
-		"/": fun.Fold[typ.Builtin](math.Div[typ.Int], 2),
+		"/": fun.FoldE[typ.Builtin](math.Div[typ.Int], 2),
 		"*": fun.Fold[typ.Builtin](math.Mul[typ.Int], 1),
 		"-": fun.UnaryOrFold[typ.Builtin](math.Neg[typ.Int], math.Sub[typ.Int], 2),
 

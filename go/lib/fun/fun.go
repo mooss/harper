@@ -30,6 +30,35 @@ func Fold[S ~Signature, A any](fn func(A, A) A, minargs int) S {
 	}
 }
 
+// FoldE adapts an associative binary error function into a Signature that left-folds over its
+// arguments without intermediate allocations.
+// minargs is the minimum required amount of arguments, which should never be less than one or it
+// will crash.
+func FoldE[S ~Signature, A any](fn func(A, A) (A, error), minargs int) S {
+	return func(args ...any) (any, error) {
+		if err := lib.ExpectAtLeastNArgs(minargs, args); err != nil {
+			return nil, err
+		}
+
+		acc, err := lib.As[A](args[0])
+		if err != nil {
+			return nil, err
+		}
+
+		for _, arg := range args[1:] {
+			val, err := lib.As[A](arg)
+			if err != nil {
+				return nil, err
+			}
+			acc, err = fn(acc, val)
+			if err != nil {
+				return nil, err
+			}
+		}
+		return acc, nil
+	}
+}
+
 func UnaryOrFold[S ~Signature, A any](unary func(A) A, binary func(A, A) A, minargs int) S {
 	fold := Fold[S](binary, minargs)
 	single := I[S](unary)
