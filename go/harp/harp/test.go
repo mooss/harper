@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"slices"
 	"strings"
@@ -15,30 +16,58 @@ import (
 // asrtprf is the prefix starting a test assertion.
 const asrtprf = ostr.Str("; => ")
 
-// execTests parses a Harp test program and executes the tests in the given environment.
-// Returns an error when the test are not properly formatted, not when they fail.
-func execTests(input string, envr *typ.Env) (testResults, error) {
-	cases, err := parseTests(input)
-	if err != nil {
-		return nil, err
-	}
+////////////////
+// testConfig //
 
-	run := func(tc testCase) testResult { return tc.run(envr) }
-	return lie.Map(run, cases), nil
+type testConfig struct {
+	verbose bool
+	envr    *typ.Env
 }
 
-// runTests executes Harp tests in the given environment and displays the results.
-func runTests(tests string, envr *typ.Env) error {
-	results, err := execTests(tests, envr)
-	if err != nil {
-		return err
-	}
+type testFile struct {
+	filename string
+	cases    []testCase
+}
 
-	fmt.Print(results.Summary())
-	if failed := results.Failed(); failed > 0 {
-		return fmt.Errorf("%d test failure(s)", failed)
+// parse parses the given file content as Harp tests.
+// Returns an error when the file cannot be executed as a Harp test.
+func (testConfig) parse(source fileContent) (testFile, error) {
+	cases, err := parseTests(string(source.content))
+	if err != nil {
+		return testFile{}, fmt.Errorf("%s: %w", source.filename, err)
+	}
+	return testFile{filename: source.filename, cases: cases}, nil
+}
+
+// exec executes the given test cases in a copy of the configured environment.
+func (cfg testConfig) exec(cases []testCase) []testResult {
+	envr := cfg.envr.Nest(nil)
+	run := func(tc testCase) testResult { return tc.run(envr) }
+	return lie.Map(run, cases)
+}
+
+func (cfg testConfig) report(tr testResults) error {
+	fmt.Print(tr.Summary(cfg))
+	if failed := tr.Failed(); failed > 0 {
+		return fmt.Errorf("%d test failure(s) in %s", failed, tr.filename)
 	}
 	return nil
+}
+
+// run executes Harp tests in the given environment and displays the results.
+func (cfg testConfig) run(files []fileContent) error {
+	parsed, errs := lie.CollectAllE(seq.Map2(cfg.parse, slices.Values(files)))
+	if errs != nil {
+		return errors.Join(errs...)
+	}
+
+	exec := func(file testFile) testResults {
+		return testResults{results: cfg.exec(file.cases), filename: file.filename}
+	}
+
+	reports := seq.Map(cfg.report, seq.Map(exec, slices.Values(parsed)))
+	errs = slices.Collect(seq.Filter(fun.Not(fun.IsZero[error]), reports))
+	return errors.Join(errs...)
 }
 
 //////////////
@@ -88,9 +117,11 @@ type testResult struct {
 
 func (tr testResult) Passed() bool { return tr.err == nil && tr.got == tr.expected }
 
-func (tr testResult) writeSummary(summary *strings.Builder, i int) {
+func (tr testResult) writeSummary(summary *strings.Builder, cfg testConfig, i int) {
 	if tr.Passed() {
-		fmt.Fprintf(summary, "test %d: PASS\n", i+1)
+		if cfg.verbose {
+			fmt.Fprintf(summary, "test %d: PASS\n", i+1)
+		}
 		return
 	}
 
@@ -102,18 +133,32 @@ func (tr testResult) writeSummary(summary *strings.Builder, i int) {
 	fmt.Fprintf(summary, "  expected: %s\n  got:      %s\n", tr.expected, tr.got)
 }
 
-type testResults []testResult
-
-func (trs testResults) Failed() int {
-	return seq.Count(fun.Not(testResult.Passed), slices.Values(trs))
+type testResults struct {
+	results  []testResult
+	filename string
 }
 
-func (trs testResults) Summary() string {
+func (trs testResults) Failed() int {
+	return seq.Count(fun.Not(testResult.Passed), slices.Values(trs.results))
+}
+
+func (trs testResults) Summary(cfg testConfig) string {
 	var summary strings.Builder
-	for i, result := range trs {
-		result.writeSummary(&summary, i)
+	fmt.Fprintf(&summary, "# Test summary for %s:", trs.filename)
+	failed := trs.Failed()
+	if cfg.verbose || failed > 0 {
+		summary.WriteRune('\n')
+	} else {
+		summary.WriteRune(' ')
 	}
-	passed := len(trs) - trs.Failed()
-	fmt.Fprintf(&summary, "%d/%d tests passed\n", passed, len(trs))
+
+	for i, result := range trs.results {
+		result.writeSummary(&summary, cfg, i)
+	}
+	passed := len(trs.results) - failed
+	fmt.Fprintf(&summary, "%d/%d tests passed.\n", passed, len(trs.results))
+	if failed > 0 {
+		summary.WriteRune('\n')
+	}
 	return summary.String()
 }
