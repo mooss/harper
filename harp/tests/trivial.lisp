@@ -73,3 +73,42 @@ false
 ; => <builtin function>
 def
 ; => <internal special form>
+
+;;;;;;;;;;;;;;;;;;;;;
+;; Expected errors ;;
+
+(+)
+; =>err expected at least 1 args, got 0
+
+(/ 1 0)
+; =>err division by zero
+
+(/ 1)
+; =>err expected at least 2 args, got 1
+
+(< 1 2 3)
+; =>err expected 2 args, got 3
+
+()
+; =>err cannot evaluate the empty list
+
+(1 2)
+; =>err expected callable, got typ.Int (1)
+
+(+ 1 "a")
+; =>err expected typ.Int, got typ.String (a)
+
+(def 123 456)
+; =>err expected typ.Symbol, got typ.Int (123)
+
+(let (a 1 b) a)
+; =>err odd-numbered let bindings
+
+(let 123 456)
+; =>err expected typ.List, got typ.Int (123)
+
+missing-sym-xyz
+; =>err symbol `missing-sym-xyz` not found
+
+"\q"
+; =>err reader: invalid escape \q

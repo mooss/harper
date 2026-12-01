@@ -13,8 +13,11 @@ import (
 	"github.com/mooss/harper/go/harp/typ"
 )
 
-// asrtprf is the prefix starting a test assertion.
-const asrtprf = ostr.Str("; => ")
+// assertPrf is the prefix starting a test assertion.
+const assertPrf = ostr.Str("; => ")
+
+// assertErrPrf is the prefix starting a test error assertion.
+const assertErrPrf = ostr.Str("; =>err ")
 
 ////////////////
 // testConfig //
@@ -76,6 +79,7 @@ func (cfg testConfig) run(files []fileContent) error {
 type testCase struct {
 	source   string
 	expected string
+	wantErr  bool
 }
 
 func newCase(lines []string) (testCase, error) {
@@ -84,17 +88,23 @@ func newCase(lines []string) (testCase, error) {
 		return testCase{}, fmt.Errorf(msg, len(lines), lines)
 	}
 
-	expected, wasAssert := asrtprf.CutLeft(lines[len(lines)-1])
-	if !wasAssert {
-		msg := "invalid test case, last line is not an assertion starting with %#q"
-		return testCase{}, fmt.Errorf(msg, asrtprf)
+	last := lines[len(lines)-1]
+	if expected, found := assertErrPrf.CutLeft(last); found {
+		return testCase{strings.Join(lines[:len(lines)-1], "\n"), expected, true}, nil
 	}
 
-	return testCase{strings.Join(lines[:len(lines)-1], "\n"), expected}, nil
+	expected, wasAssert := assertPrf.CutLeft(last)
+	if !wasAssert {
+		msg := "invalid test case, last line is not an assertion starting with %#q or %#q"
+		return testCase{}, fmt.Errorf(msg, assertPrf, assertErrPrf)
+	}
+
+	return testCase{strings.Join(lines[:len(lines)-1], "\n"), expected, false}, nil
 }
 
 func parseTests(input string) ([]testCase, error) {
-	groups := seq.SplitAfter(asrtprf.IsPrefix, strings.SplitSeq(input, "\n"))
+	isAssert := fun.Or(assertPrf.IsPrefix, assertErrPrf.IsPrefix)
+	groups := seq.SplitAfter(isAssert, strings.SplitSeq(input, "\n"))
 	finalLine := func(s []string) bool { return len(s) == 1 && len(s[0]) == 0 }
 	groups = seq.Filter(fun.Not(finalLine), groups) // The final empty line must be ignored.
 	return lie.CollectE(seq.Map2(newCase, groups))
@@ -115,7 +125,12 @@ type testResult struct {
 	err error
 }
 
-func (tr testResult) Passed() bool { return tr.err == nil && tr.got == tr.expected }
+func (tr testResult) Passed() bool {
+	if tr.wantErr {
+		return tr.err != nil && tr.err.Error() == tr.expected
+	}
+	return tr.err == nil && tr.got == tr.expected
+}
 
 func (tr testResult) writeSummary(summary *strings.Builder, cfg testConfig, i int) {
 	if tr.Passed() {
@@ -126,6 +141,16 @@ func (tr testResult) writeSummary(summary *strings.Builder, cfg testConfig, i in
 	}
 
 	fmt.Fprintf(summary, "test %d: FAIL\n", i+1)
+	if tr.wantErr {
+		if tr.err == nil {
+			msg := "  expected error: %s\n  got:            %s\n"
+			fmt.Fprintf(summary, msg, tr.expected, tr.got)
+			return
+		}
+		fmt.Fprintf(summary, "  expected error: %s\n  got      error: %s\n", tr.expected, tr.err)
+		return
+	}
+
 	if tr.err != nil {
 		fmt.Fprintf(summary, "  error: %s\n", tr.err)
 		return
