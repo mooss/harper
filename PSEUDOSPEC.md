@@ -60,14 +60,16 @@ Division by zero panics.
 
 ### Special forms
 
-| Form                            | Behavior                                       |
-|---------------------------------|------------------------------------------------|
-| `(def symbol value)`            | Define a global variable                       |
-| `(let (symbol value ...) body)` | Evaluate `body` with temporary local variables |
+| Form                            | Behavior                                          |
+|---------------------------------|---------------------------------------------------|
+| `(def symbol value)`            | Define a global variable                          |
+| `(let (symbol value ...) body)` | Evaluate `body` with temporary local variables    |
+| `(fun (param ...) body)`        | Create closure capturing current environment      |
+| `(fun (param ... & rest) body)` | Variadic closure, `rest` binds extra args as list |
 
 ## Known gaps
 
 - `quote` sigil wraps forms but `quote` is NYI so quoting is currently unusable.
-- No conditionals, lambdas/closures construction, recursion, or TCO.
+- No conditionals or TCO.
 - Division by zero panics rather than erroring.
 - No floats, nil, collections beyond lists.

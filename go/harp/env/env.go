@@ -32,5 +32,7 @@ func MkEnv() *typ.Env {
 
 		"def": spe.IIE(spe.Def),
 		"let": spe.IIE(spe.Let),
+
+		"fun": spe.IIE(spe.Fun),
 	})
 }
