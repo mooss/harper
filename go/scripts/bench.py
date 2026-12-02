@@ -3,10 +3,11 @@
 import argparse
 import re
 import subprocess
+import tempfile
 from pathlib import Path
 
 
-def run_and_tee(cmd, output_path):
+def run_and_tee(cmd, output_path, cwd=None):
     with output_path.open("w") as output:
         process = subprocess.Popen(
             cmd,
@@ -14,6 +15,7 @@ def run_and_tee(cmd, output_path):
             stderr=subprocess.STDOUT,
             text=True,
             bufsize=1,
+            cwd=cwd,
         )
         assert process.stdout is not None
         for line in process.stdout:
@@ -29,6 +31,7 @@ def main():
         description="Run and compare benchmarks for a Go package."
     )
     parser.add_argument("folder", help="package folder to benchmark, for example lex")
+    parser.add_argument("--commit", help="commit hash (long or short) to benchmark on")
     args = parser.parse_args()
 
     folder = Path(args.folder)
@@ -48,15 +51,21 @@ def main():
     number = previous[0] + 1 if previous else 1
 
     commit = subprocess.check_output(
-        ["git", "rev-parse", "--short", "HEAD"], text=True
+        ["git", "rev-parse", "--short", args.commit or "HEAD"], text=True
     ).strip()
     benchmark = benchmark_dir / f"{number:02d}-{commit}.bench"
 
     package = f"./{folder.as_posix()}"
-    run_and_tee(
-        ["go", "test", "-bench=.", "-benchmem", "-benchtime", "1s", package],
-        benchmark,
-    )
+    cmd = ["go", "test", "-bench=.", "-benchmem", "-benchtime=1s", "-count=10", "-run=NONE", package]
+    if args.commit:
+        worktree = tempfile.mkdtemp(prefix="bench-")
+        subprocess.check_call(["git", "worktree", "add", worktree, args.commit])
+        try:
+            run_and_tee(cmd, benchmark, cwd=worktree + "/go")
+        finally:
+            subprocess.check_call(["git", "worktree", "remove", "--force", worktree])
+    else:
+        run_and_tee(cmd, benchmark)
 
     print(f"Saved benchmark to {benchmark}")
 
