@@ -1,0 +1,37 @@
+goos: linux
+goarch: amd64
+pkg: github.com/mooss/harper/go/harp
+cpu: AMD Custom APU 0405
+               │ benchmarks/harp/03-3a45f68eeab2.bench │ benchmarks/harp/04-a60ff97a6d77.bench │
+               │                sec/op                 │    sec/op      vs base                │
+PlusDirect-8                               2.590n ± 0%     2.599n ± 0%        ~ (p=0.078 n=10)
+PlusBuiltin-8                              9.196n ± 1%     9.492n ± 0%   +3.23% (p=0.000 n=10)
+LtBuiltin-8                                8.985n ± 1%     8.986n ± 0%        ~ (p=0.753 n=10)
+EnvGetRoot-8                               10.38n ± 1%     11.32n ± 0%   +9.01% (p=0.000 n=10)
+EnvGetNested-8                             14.22n ± 1%     17.75n ± 0%  +24.79% (p=0.000 n=10)
+PlusViaEnv-8                               12.05n ± 1%     12.00n ± 0%        ~ (p=0.091 n=10)
+geomean                                    8.514n          9.008n        +5.81%
+
+               │ benchmarks/harp/03-3a45f68eeab2.bench │ benchmarks/harp/04-a60ff97a6d77.bench │
+               │                 B/op                  │     B/op      vs base                 │
+PlusDirect-8                              0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=10) ¹
+PlusBuiltin-8                             0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=10) ¹
+LtBuiltin-8                               0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=10) ¹
+EnvGetRoot-8                              0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=10) ¹
+EnvGetNested-8                            0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=10) ¹
+PlusViaEnv-8                              0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=10) ¹
+geomean                                              ²                 +0.00%                ²
+¹ all samples are equal
+² summaries must be >0 to compute geomean
+
+               │ benchmarks/harp/03-3a45f68eeab2.bench │ benchmarks/harp/04-a60ff97a6d77.bench │
+               │               allocs/op               │  allocs/op    vs base                 │
+PlusDirect-8                              0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=10) ¹
+PlusBuiltin-8                             0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=10) ¹
+LtBuiltin-8                               0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=10) ¹
+EnvGetRoot-8                              0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=10) ¹
+EnvGetNested-8                            0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=10) ¹
+PlusViaEnv-8                              0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=10) ¹
+geomean                                              ²                 +0.00%                ²
+¹ all samples are equal
+² summaries must be >0 to compute geomean

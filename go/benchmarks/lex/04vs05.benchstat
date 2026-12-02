@@ -1,0 +1,100 @@
+goos: linux
+goarch: amd64
+pkg: github.com/mooss/harper/go/lex
+cpu: AMD Custom APU 0405
+                                   │ benchmarks/lex/04-a60ff97a6d77.bench │ benchmarks/lex/05-1c9e34b17961.bench │
+                                   │                sec/op                │    sec/op     vs base                │
+LexerSynthetic1K-8                                            31.92µ ± 0%    29.16µ ± 1%   -8.66% (p=0.000 n=10)
+LexerSynthetic64K-8                                           2.140m ± 0%    1.957m ± 0%   -8.57% (p=0.000 n=10)
+LexerSynthetic512K-8                                          17.27m ± 0%    15.79m ± 1%   -8.55% (p=0.000 n=10)
+LexerHandCrafted/Empty-8                                      51.48n ± 1%    50.67n ± 1%   -1.55% (p=0.000 n=10)
+LexerHandCrafted/WhitespaceOnly-8                             182.3n ± 0%    183.8n ± 0%   +0.80% (p=0.000 n=10)
+LexerHandCrafted/SingleSymbol-8                               212.3n ± 0%    210.3n ± 0%   -0.97% (p=0.000 n=10)
+LexerHandCrafted/SimpleAdd-8                                  567.6n ± 0%    531.5n ± 0%   -6.34% (p=0.000 n=10)
+LexerHandCrafted/FibDefun-8                                   3.551µ ± 0%    3.182µ ± 0%  -10.39% (p=0.000 n=10)
+LexerHandCrafted/LetLambda-8                                  2.838µ ± 0%    2.552µ ± 0%  -10.08% (p=0.000 n=10)
+LexerHandCrafted/QuoteQuasiquote-8                            1.644µ ± 0%    1.506µ ± 0%   -8.42% (p=0.000 n=10)
+LexerHandCrafted/StringsEscapes-8                             854.8n ± 0%    794.1n ± 0%   -7.10% (p=0.000 n=10)
+LexerHandCrafted/Comments-8                                   1.434µ ± 0%    1.314µ ± 1%   -8.34% (p=0.000 n=10)
+LexerHandCrafted/DeepNesting-8                                20.54µ ± 0%    15.54µ ± 0%  -24.32% (p=0.000 n=10)
+LexerHandCrafted/LongSymbol-8                                 34.73µ ± 0%    34.69µ ± 3%        ~ (p=0.247 n=10)
+LexerHandCrafted/ManyIntegers-8                               441.5µ ± 1%    400.3µ ± 0%   -9.32% (p=0.000 n=10)
+LexerHandCrafted/ManyStrings-8                                68.98µ ± 1%    61.83µ ± 1%  -10.36% (p=0.000 n=10)
+LexerHandCrafted/WhitespaceHeavy-8                            819.4n ± 0%    761.6n ± 0%   -7.05% (p=0.000 n=10)
+LexerThroughputBySize/4K-8                                    135.8µ ± 1%    123.6µ ± 1%   -8.99% (p=0.000 n=10)
+LexerThroughputBySize/64K-8                                   2.189m ± 1%    1.994m ± 0%   -8.91% (p=0.000 n=10)
+LexerThroughputBySize/256K-8                                  8.650m ± 0%    7.893m ± 0%   -8.75% (p=0.000 n=10)
+geomean                                                       16.02µ         14.75µ        -7.95%
+
+                                   │ benchmarks/lex/04-a60ff97a6d77.bench │ benchmarks/lex/05-1c9e34b17961.bench │
+                                   │                 B/s                  │     B/s       vs base                │
+LexerSynthetic1K-8                                           32.77Mi ± 0%   35.88Mi ± 1%   +9.49% (p=0.000 n=10)
+LexerSynthetic64K-8                                          29.21Mi ± 0%   31.94Mi ± 0%   +9.35% (p=0.000 n=10)
+LexerSynthetic512K-8                                         28.95Mi ± 0%   31.66Mi ± 1%   +9.34% (p=0.000 n=10)
+LexerHandCrafted/WhitespaceOnly-8                            141.2Mi ± 0%   140.1Mi ± 0%   -0.77% (p=0.000 n=10)
+LexerHandCrafted/SingleSymbol-8                              26.95Mi ± 0%   27.20Mi ± 0%   +0.92% (p=0.000 n=10)
+LexerHandCrafted/SimpleAdd-8                                 11.76Mi ± 0%   12.56Mi ± 1%   +6.81% (p=0.000 n=10)
+LexerHandCrafted/FibDefun-8                                  16.38Mi ± 0%   18.28Mi ± 0%  +11.58% (p=0.000 n=10)
+LexerHandCrafted/LetLambda-8                                 17.14Mi ± 0%   19.06Mi ± 0%  +11.24% (p=0.000 n=10)
+LexerHandCrafted/QuoteQuasiquote-8                           15.66Mi ± 0%   17.10Mi ± 0%   +9.23% (p=0.000 n=10)
+LexerHandCrafted/StringsEscapes-8                            60.25Mi ± 0%   64.85Mi ± 0%   +7.64% (p=0.000 n=10)
+LexerHandCrafted/Comments-8                                  39.91Mi ± 0%   43.55Mi ± 1%   +9.13% (p=0.000 n=10)
+LexerHandCrafted/DeepNesting-8                               23.82Mi ± 0%   31.47Mi ± 0%  +32.13% (p=0.000 n=10)
+LexerHandCrafted/LongSymbol-8                                112.6Mi ± 0%   112.8Mi ± 3%        ~ (p=0.247 n=10)
+LexerHandCrafted/ManyIntegers-8                              47.53Mi ± 1%   52.41Mi ± 0%  +10.27% (p=0.000 n=10)
+LexerHandCrafted/ManyStrings-8                               124.4Mi ± 1%   138.8Mi ± 1%  +11.56% (p=0.000 n=10)
+LexerHandCrafted/WhitespaceHeavy-8                           43.07Mi ± 0%   46.33Mi ± 0%   +7.57% (p=0.000 n=10)
+LexerThroughputBySize/4K-8                                   28.91Mi ± 1%   31.77Mi ± 1%   +9.88% (p=0.000 n=10)
+LexerThroughputBySize/64K-8                                  28.60Mi ± 1%   31.39Mi ± 0%   +9.77% (p=0.000 n=10)
+LexerThroughputBySize/256K-8                                 28.91Mi ± 0%   31.68Mi ± 0%   +9.58% (p=0.000 n=10)
+geomean                                                      34.97Mi        38.13Mi        +9.02%
+
+                                   │ benchmarks/lex/04-a60ff97a6d77.bench │ benchmarks/lex/05-1c9e34b17961.bench │
+                                   │                 B/op                 │    B/op      vs base                 │
+LexerSynthetic1K-8                                             56.00 ± 0%    56.00 ± 0%       ~ (p=1.000 n=10) ¹
+LexerSynthetic64K-8                                            56.00 ± 0%    56.00 ± 0%       ~ (p=1.000 n=10) ¹
+LexerSynthetic512K-8                                           56.00 ± 0%    56.00 ± 0%       ~ (p=1.000 n=10) ¹
+LexerHandCrafted/Empty-8                                       56.00 ± 0%    56.00 ± 0%       ~ (p=1.000 n=10) ¹
+LexerHandCrafted/WhitespaceOnly-8                              56.00 ± 0%    56.00 ± 0%       ~ (p=1.000 n=10) ¹
+LexerHandCrafted/SingleSymbol-8                                56.00 ± 0%    56.00 ± 0%       ~ (p=1.000 n=10) ¹
+LexerHandCrafted/SimpleAdd-8                                   56.00 ± 0%    56.00 ± 0%       ~ (p=1.000 n=10) ¹
+LexerHandCrafted/FibDefun-8                                    56.00 ± 0%    56.00 ± 0%       ~ (p=1.000 n=10) ¹
+LexerHandCrafted/LetLambda-8                                   56.00 ± 0%    56.00 ± 0%       ~ (p=1.000 n=10) ¹
+LexerHandCrafted/QuoteQuasiquote-8                             56.00 ± 0%    56.00 ± 0%       ~ (p=1.000 n=10) ¹
+LexerHandCrafted/StringsEscapes-8                              56.00 ± 0%    56.00 ± 0%       ~ (p=1.000 n=10) ¹
+LexerHandCrafted/Comments-8                                    56.00 ± 0%    56.00 ± 0%       ~ (p=1.000 n=10) ¹
+LexerHandCrafted/DeepNesting-8                                 56.00 ± 0%    56.00 ± 0%       ~ (p=1.000 n=10) ¹
+LexerHandCrafted/LongSymbol-8                                  56.00 ± 0%    56.00 ± 0%       ~ (p=1.000 n=10) ¹
+LexerHandCrafted/ManyIntegers-8                                56.00 ± 0%    56.00 ± 0%       ~ (p=1.000 n=10) ¹
+LexerHandCrafted/ManyStrings-8                                 56.00 ± 0%    56.00 ± 0%       ~ (p=1.000 n=10) ¹
+LexerHandCrafted/WhitespaceHeavy-8                             56.00 ± 0%    56.00 ± 0%       ~ (p=1.000 n=10) ¹
+LexerThroughputBySize/4K-8                                     56.00 ± 0%    56.00 ± 0%       ~ (p=1.000 n=10) ¹
+LexerThroughputBySize/64K-8                                    56.00 ± 0%    56.00 ± 0%       ~ (p=1.000 n=10) ¹
+LexerThroughputBySize/256K-8                                   56.00 ± 0%    56.00 ± 0%       ~ (p=1.000 n=10) ¹
+geomean                                                        56.00         56.00       +0.00%
+¹ all samples are equal
+
+                                   │ benchmarks/lex/04-a60ff97a6d77.bench │ benchmarks/lex/05-1c9e34b17961.bench │
+                                   │              allocs/op               │  allocs/op   vs base                 │
+LexerSynthetic1K-8                                             2.000 ± 0%    2.000 ± 0%       ~ (p=1.000 n=10) ¹
+LexerSynthetic64K-8                                            2.000 ± 0%    2.000 ± 0%       ~ (p=1.000 n=10) ¹
+LexerSynthetic512K-8                                           2.000 ± 0%    2.000 ± 0%       ~ (p=1.000 n=10) ¹
+LexerHandCrafted/Empty-8                                       2.000 ± 0%    2.000 ± 0%       ~ (p=1.000 n=10) ¹
+LexerHandCrafted/WhitespaceOnly-8                              2.000 ± 0%    2.000 ± 0%       ~ (p=1.000 n=10) ¹
+LexerHandCrafted/SingleSymbol-8                                2.000 ± 0%    2.000 ± 0%       ~ (p=1.000 n=10) ¹
+LexerHandCrafted/SimpleAdd-8                                   2.000 ± 0%    2.000 ± 0%       ~ (p=1.000 n=10) ¹
+LexerHandCrafted/FibDefun-8                                    2.000 ± 0%    2.000 ± 0%       ~ (p=1.000 n=10) ¹
+LexerHandCrafted/LetLambda-8                                   2.000 ± 0%    2.000 ± 0%       ~ (p=1.000 n=10) ¹
+LexerHandCrafted/QuoteQuasiquote-8                             2.000 ± 0%    2.000 ± 0%       ~ (p=1.000 n=10) ¹
+LexerHandCrafted/StringsEscapes-8                              2.000 ± 0%    2.000 ± 0%       ~ (p=1.000 n=10) ¹
+LexerHandCrafted/Comments-8                                    2.000 ± 0%    2.000 ± 0%       ~ (p=1.000 n=10) ¹
+LexerHandCrafted/DeepNesting-8                                 2.000 ± 0%    2.000 ± 0%       ~ (p=1.000 n=10) ¹
+LexerHandCrafted/LongSymbol-8                                  2.000 ± 0%    2.000 ± 0%       ~ (p=1.000 n=10) ¹
+LexerHandCrafted/ManyIntegers-8                                2.000 ± 0%    2.000 ± 0%       ~ (p=1.000 n=10) ¹
+LexerHandCrafted/ManyStrings-8                                 2.000 ± 0%    2.000 ± 0%       ~ (p=1.000 n=10) ¹
+LexerHandCrafted/WhitespaceHeavy-8                             2.000 ± 0%    2.000 ± 0%       ~ (p=1.000 n=10) ¹
+LexerThroughputBySize/4K-8                                     2.000 ± 0%    2.000 ± 0%       ~ (p=1.000 n=10) ¹
+LexerThroughputBySize/64K-8                                    2.000 ± 0%    2.000 ± 0%       ~ (p=1.000 n=10) ¹
+LexerThroughputBySize/256K-8                                   2.000 ± 0%    2.000 ± 0%       ~ (p=1.000 n=10) ¹
+geomean                                                        2.000         2.000       +0.00%
+¹ all samples are equal
