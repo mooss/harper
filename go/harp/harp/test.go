@@ -10,6 +10,7 @@ import (
 	"github.com/mooss/bagend/go/fun/eager/lie"
 	"github.com/mooss/bagend/go/fun/seq"
 	"github.com/mooss/bagend/go/obj/ostr"
+	"github.com/mooss/harper/go/core"
 	"github.com/mooss/harper/go/harp/typ"
 )
 
@@ -34,12 +35,12 @@ type testFile struct {
 
 // parse parses the given file content as Harp tests.
 // Returns an error when the file cannot be executed as a Harp test.
-func (testConfig) parse(source fileContent) (testFile, error) {
-	cases, err := parseTests(string(source.content))
+func (testConfig) parse(source *core.Source) (testFile, error) {
+	cases, err := parseTests(source)
 	if err != nil {
-		return testFile{}, fmt.Errorf("%s: %w", source.filename, err)
+		return testFile{}, fmt.Errorf("%s: %w", source.Filename, err)
 	}
-	return testFile{filename: source.filename, cases: cases}, nil
+	return testFile{filename: source.Filename, cases: cases}, nil
 }
 
 // exec executes the given test cases in a copy of the configured environment.
@@ -58,7 +59,7 @@ func (cfg testConfig) report(tr testResults) error {
 }
 
 // run executes Harp tests in the given environment and displays the results.
-func (cfg testConfig) run(files []fileContent) error {
+func (cfg testConfig) run(files []*core.Source) error {
 	parsed, errs := lie.CollectAllE(seq.Map2(cfg.parse, slices.Values(files)))
 	if errs != nil {
 		return errors.Join(errs...)
@@ -67,7 +68,6 @@ func (cfg testConfig) run(files []fileContent) error {
 	exec := func(file testFile) testResults {
 		return testResults{results: cfg.exec(file.cases), filename: file.filename}
 	}
-
 	reports := seq.Map(cfg.report, seq.Map(exec, slices.Values(parsed)))
 	errs = slices.Collect(seq.Filter(fun.Not(fun.IsZero[error]), reports))
 	return errors.Join(errs...)
@@ -77,20 +77,24 @@ func (cfg testConfig) run(files []fileContent) error {
 // testCase //
 
 type testCase struct {
-	source   string
+	source   *core.Source
 	expected string
 	wantErr  bool
 }
 
-func newCase(lines []string) (testCase, error) {
+func newCase(filename string, lines []string) (testCase, error) {
 	if len(lines) < 2 {
 		msg := "invalid test case, expected at least two lines, got %d (%v)"
 		return testCase{}, fmt.Errorf(msg, len(lines), lines)
 	}
 
+	mksource := func() *core.Source {
+		return core.NewSource(filename, strings.Join(lines[:len(lines)-1], "\n"))
+	}
+
 	last := lines[len(lines)-1]
 	if expected, found := assertErrPrf.CutLeft(last); found {
-		return testCase{strings.Join(lines[:len(lines)-1], "\n"), expected, true}, nil
+		return testCase{mksource(), expected, true}, nil
 	}
 
 	expected, wasAssert := assertPrf.CutLeft(last)
@@ -99,15 +103,16 @@ func newCase(lines []string) (testCase, error) {
 		return testCase{}, fmt.Errorf(msg, assertPrf, assertErrPrf)
 	}
 
-	return testCase{strings.Join(lines[:len(lines)-1], "\n"), expected, false}, nil
+	return testCase{mksource(), expected, false}, nil
 }
 
-func parseTests(input string) ([]testCase, error) {
+func parseTests(source *core.Source) ([]testCase, error) {
 	isAssert := fun.Or(assertPrf.IsPrefix, assertErrPrf.IsPrefix)
-	groups := seq.SplitAfter(isAssert, strings.SplitSeq(input, "\n"))
+	groups := seq.SplitAfter(isAssert, strings.SplitSeq(source.Content, "\n"))
 	finalLine := func(s []string) bool { return len(s) == 1 && len(s[0]) == 0 }
 	groups = seq.Filter(fun.Not(finalLine), groups) // The final empty line must be ignored.
-	return lie.CollectE(seq.Map2(newCase, groups))
+	mkcase := func(group []string) (testCase, error) { return newCase(source.Filename, group) }
+	return lie.CollectE(seq.Map2(mkcase, groups))
 }
 
 func (tc testCase) run(envr *typ.Env) testResult {

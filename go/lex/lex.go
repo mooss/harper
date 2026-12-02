@@ -27,34 +27,34 @@ var ErrEndOfInput = errors.New("end of input")
 ///////////
 // Lexer //
 
-// Lexer holds the input and cursor positions for a scan.
+// Lexer holds the source and cursor positions for a scan.
 type Lexer struct {
-	input string
+	src   *core.Source
 	start int
 	pos   int
 }
 
-// NewLexer returns a Lexer scanning the given input.
-func NewLexer(input string) *Lexer {
-	return &Lexer{input: input}
+// NewLexer returns a Lexer scanning the given source.
+func NewLexer(src *core.Source) *Lexer {
+	return &Lexer{src: src}
 }
 
 // Current returns the text consumed since the start of the current token.
 func (l *Lexer) Current() string {
-	return l.input[l.start:l.pos]
+	return l.src.Content[l.start:l.pos]
 }
 
-// Failure returns an error describing the current token and advances the token start.
+// Failure returns an error locating the current token and advances the token start.
 func (l *Lexer) Failure(reason LexicalFailure) error {
 	token := l.Produce("")
-	return fmt.Errorf("lexer: %s at %#q", reason, token.Value)
+	return fmt.Errorf("lexer: %s: %s at %#q", token.Location, reason, token.Value)
 }
 
-// Failuref returns a formatted error describing the current token and advances the token start.
+// Failuref returns a formatted error locating the current token and advances the token start.
 func (l *Lexer) Failuref(reason LexicalFailure, msg string, args ...any) error {
 	token := l.Produce("")
-	args = append([]any{reason, token.Value}, args...)
-	return fmt.Errorf("lexer: %s at %#q: "+msg, args...)
+	args = append([]any{token.Location, reason, token.Value}, args...)
+	return fmt.Errorf("lexer: %s: %s at %#q: "+msg, args...)
 }
 
 // Forward advances the position of the current token by at most n runes (does not go beyond
@@ -80,14 +80,14 @@ func (l *Lexer) Next() rune {
 	if l.Over() {
 		return EOF
 	}
-	r, size := utf8.DecodeRuneInString(l.input[l.pos:])
+	r, size := utf8.DecodeRuneInString(l.src.Content[l.pos:])
 	l.pos += size
 	return r
 }
 
 // Over reports whether all input has been consumed.
 func (l *Lexer) Over() bool {
-	return l.pos >= len(l.input)
+	return l.pos >= len(l.src.Content)
 }
 
 // Peek returns the rune at the given offset without advancing, or EOF.
@@ -97,10 +97,10 @@ func (l *Lexer) Peek(index int) rune {
 	}
 	offset := l.pos
 	for i := 0; ; i++ {
-		if offset >= len(l.input) {
+		if offset >= len(l.src.Content) {
 			return EOF
 		}
-		r, size := utf8.DecodeRuneInString(l.input[offset:])
+		r, size := utf8.DecodeRuneInString(l.src.Content[offset:])
 		if i == index {
 			return r
 		}
@@ -111,9 +111,9 @@ func (l *Lexer) Peek(index int) rune {
 // Pos returns the current position of the cursor.
 func (l *Lexer) Pos() int { return l.pos }
 
-// Produce returns the current token and advances the token start.
+// Produce returns the current token, with its span, and advances the token start.
 func (l *Lexer) Produce[T any](typ T) core.Token[T] {
-	token := core.Token[T]{Type: typ, Value: l.Current()}
+	token := core.Token[T]{Type: typ, Value: l.Current(), Location: core.Span{Src: l.src, Start: l.start, End: l.pos}}
 	l.start = l.pos
 	return token
 }

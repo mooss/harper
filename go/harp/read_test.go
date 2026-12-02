@@ -16,7 +16,7 @@ type PA = assert.Case[string, []any]
 
 func checkOne(a assert.A, c PO) {
 	a.Helper()
-	got, err := harp.ParseOne(c.Input)
+	got, err := harp.ParseOne(src(c.Input))
 	if c.WantErr {
 		a.MustError(err)
 		return
@@ -27,7 +27,7 @@ func checkOne(a assert.A, c PO) {
 
 func checkAll(a assert.A, c PA) {
 	a.Helper()
-	got, err := harp.ParseAll(c.Input)
+	got, err := harp.ParseAll(src(c.Input))
 	if c.WantErr {
 		a.MustError(err)
 		return
@@ -175,9 +175,9 @@ func TestQuoteEqualsExplicit(t *testing.T) {
 		{"''a", "(quote (quote a))"},
 	}
 	for _, pair := range inputs {
-		quoted, err1 := harp.ParseOne(pair[0])
+		quoted, err1 := harp.ParseOne(src(pair[0]))
 		a.NoError(err1)
-		explicit, err2 := harp.ParseOne(pair[1])
+		explicit, err2 := harp.ParseOne(src(pair[1]))
 		a.NoError(err2)
 		a.Equal(quoted, explicit)
 	}
@@ -187,7 +187,7 @@ func TestReadStrReader(t *testing.T) {
 	a := assert.New(t)
 
 	a.Run("empty done", func(a assert.A) {
-		r, err := harp.ReadStr("")
+		r, err := harp.ReadSource(src(""))
 		a.NoError(err)
 		if r == nil {
 			a.Fatal("nil reader")
@@ -205,7 +205,7 @@ func TestReadStrReader(t *testing.T) {
 	})
 
 	a.Run("single form", func(a assert.A) {
-		r := a.Must(harp.ReadStr("42"))
+		r := a.Must(harp.ReadSource(src("42")))
 		if r.Done() {
 			a.Fatal("unexpected Done")
 		}
@@ -221,7 +221,7 @@ func TestReadStrReader(t *testing.T) {
 	})
 
 	a.Run("rest shrinks", func(a assert.A) {
-		r := a.Must(harp.ReadStr("1 2 3"))
+		r := a.Must(harp.ReadSource(src("1 2 3")))
 		if l := len(r.Rest()); l != 3 {
 			a.Fatalf("rest len = %d, want 3", l)
 		}
@@ -240,7 +240,7 @@ func TestReadStrReader(t *testing.T) {
 	})
 
 	a.Run("peek next", func(a assert.A) {
-		r := a.Must(harp.ReadStr("1 2"))
+		r := a.Must(harp.ReadSource(src("1 2")))
 		p1 := r.Peek()
 		if p1.Value != "1" {
 			a.Fatalf("peek = %q, want %q", p1.Value, "1")
@@ -262,24 +262,24 @@ func TestReadStrReader(t *testing.T) {
 	})
 
 	a.Run("tokenize error", func(a assert.A) {
-		_, err := harp.ReadStr(`"unterminated`)
+		_, err := harp.ReadSource(src(`"unterminated`))
 		a.MustError(err)
 	})
 
 	a.Run("reader sees tokens", func(a assert.A) {
-		r := a.Must(harp.ReadStr("(a 'b)"))
+		r := a.Must(harp.ReadSource(src("(a 'b)")))
 		v := a.Must(r.ReadForm())
 		a.Equal(v, typ.List{typ.Symbol("a"), typ.List{typ.Symbol("quote"), typ.Symbol("b")}})
 	})
 
 	a.Run("error contains reader", func(a assert.A) {
-		r := a.Must(harp.ReadStr(")"))
+		r := a.Must(harp.ReadSource(src(")")))
 		_, err := r.ReadForm()
 		a.MustError(err)
 		a.ErrorContains(err, "reader")
-		_, err = harp.ParseOne("(")
+		_, err = harp.ParseOne(src("("))
 		a.ErrorContains(err, "reader")
-		_, err = harp.ParseOne("'")
+		_, err = harp.ParseOne(src("'"))
 		a.ErrorContains(err, "reader")
 	})
 }
@@ -288,8 +288,8 @@ func TestParseOneVsParseAll(t *testing.T) {
 	a := assert.New(t)
 	a.Run("one equals first of all", func(a assert.A) {
 		for _, input := range []string{"1", "foo", `"hi"`, "(1 2)", "'a", ":k", "true"} {
-			one := a.Must(harp.ParseOne(input))
-			all := a.Must(harp.ParseAll(input))
+			one := a.Must(harp.ParseOne(src(input)))
+			all := a.Must(harp.ParseAll(src(input)))
 			if len(all) != 1 {
 				a.Fatalf("ParseAll(%q) len = %d, want 1", input, len(all))
 			}

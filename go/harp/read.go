@@ -5,6 +5,7 @@ import (
 	"strconv"
 
 	"github.com/mooss/bagend/go/damn"
+	"github.com/mooss/harper/go/core"
 	"github.com/mooss/harper/go/harp/typ"
 	"github.com/mooss/harper/go/lib"
 	"github.com/mooss/harper/go/rad"
@@ -21,21 +22,21 @@ var reader = rad.Dialect[Kind, any]{Rules: []rad.Rule[Kind, any]{
 
 var spec = damn.Must(reader.Compile())
 
-func ReadStr(input string) (*rad.Reader[Kind, any], error) {
-	toks, err := Tokenize(input)
+func ReadSource(src *core.Source) (*rad.Reader[Kind, any], error) {
+	toks, err := Tokenize(src)
 	return spec.NewReader(toks), err
 }
 
-func ParseOne(input string) (any, error) {
-	toks, err := Tokenize(input)
+func ParseOne(src *core.Source) (any, error) {
+	toks, err := Tokenize(src)
 	if err != nil {
 		return nil, err
 	}
 	return spec.ParseOne(toks)
 }
 
-func ParseAll(input string) ([]any, error) {
-	toks, err := Tokenize(input)
+func ParseAll(src *core.Source) ([]any, error) {
+	toks, err := Tokenize(src)
 	if err != nil {
 		return nil, err
 	}

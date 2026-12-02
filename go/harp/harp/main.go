@@ -11,6 +11,7 @@ import (
 	"github.com/mooss/bagend/go/flag"
 	"github.com/mooss/bagend/go/fun/eager/lie"
 	"github.com/mooss/bagend/go/sysu"
+	"github.com/mooss/harper/go/core"
 	"github.com/mooss/harper/go/harp"
 	"github.com/mooss/harper/go/harp/env"
 	"github.com/mooss/harper/go/harp/typ"
@@ -59,7 +60,7 @@ was expected.`,
 				return err
 			}
 
-			output, err := rep(string(program[0].content), env.MkEnv())
+			output, err := rep(program[0], env.MkEnv())
 			if err != nil {
 				return err
 			}
@@ -73,17 +74,12 @@ was expected.`,
 	damn.Must0(root.Execute(os.Args[1:]))
 }
 
-type fileContent struct {
-	filename string
-	content  []byte
-}
-
 // getprog gets the program source(s) from stdin or the arguments.
 // stdin and the arguments are mutually exclusive, at least one is necessary and several arguments
 // can be processed when multiFiles is true.
 // Where there is no error, it's guaranteed that there is at least one result.
 // When multiFiles is false, no error guarantees that there is exactly one result.
-func getprog(args []string, multiFiles bool) ([]fileContent, error) {
+func getprog(args []string, multiFiles bool) ([]*core.Source, error) {
 	var stdin []byte
 	var err error
 	if !sysu.IsTerminal(os.Stdin) {
@@ -104,28 +100,23 @@ func getprog(args []string, multiFiles bool) ([]fileContent, error) {
 		if stdin == nil {
 			return nil, mkerr()
 		}
-		return []fileContent{{content: stdin, filename: "<stdin>"}}, nil
+		return []*core.Source{{Filename: "<stdin>", Content: string(stdin)}}, nil
 	}
 
 	if stdin != nil {
 		return nil, mkerr()
 	}
 
-	read := func(path string) (fileContent, error) {
-		res, err := os.ReadFile(path)
-		return fileContent{content: res, filename: path}, err
-	}
-
 	if multiFiles || len(args) == 1 {
-		return lie.MapE(read, args)
+		return lie.MapE(core.OpenSource, args)
 	}
 
 	return nil, mkerr()
 }
 
 // rep calls read, eval and print on its input.
-func rep(input string, envr *typ.Env) (string, error) {
-	prog, err := harp.ParseAll(input)
+func rep(source *core.Source, envr *typ.Env) (string, error) {
+	prog, err := harp.ParseAll(source)
 	if err != nil {
 		return "", err
 	}

@@ -5,12 +5,17 @@ import (
 	"testing"
 
 	"github.com/mooss/bagend/go/assert"
+	"github.com/mooss/bagend/go/fun/eager/lie"
+	"github.com/mooss/harper/go/core"
 	"github.com/mooss/harper/go/harp"
 )
 
+// src builds a test source from the given input.
+func src(input string) *core.Source { return core.NewSource("<test.harp>", input) }
+
 func mustTokenize(a assert.A, program string) []harp.Token {
 	a.Helper()
-	return a.Must(harp.Tokenize(program))
+	return stripSpans(a.Must(harp.Tokenize(src(program))))
 }
 
 type ic = assert.Case[string, struct{}]     // Input case.
@@ -24,6 +29,16 @@ func num(v string) harp.Token              { return harp.Token{Type: harp.KindIn
 func str(v string) harp.Token              { return harp.Token{Type: harp.KindDQS, Value: v} }
 func sig(v string) harp.Token              { return harp.Token{Type: harp.KindSigil, Value: v} }
 func toks(args ...harp.Token) []harp.Token { return args }
+
+// stripSpan returns a copy of tok with Span cleared, so assertions on Type and Value stay
+// independent of source locations.
+func stripSpan(tok harp.Token) harp.Token {
+	tok.Location = core.Span{}
+	return tok
+}
+
+// stripSpans returns a copy of toks with all Spans cleared, preserving nil.
+func stripSpans(toks []harp.Token) []harp.Token { return lie.Map(stripSpan, toks) }
 
 func TestTokenizeEmpty(t *testing.T) {
 	a := assert.New(t)
@@ -154,7 +169,7 @@ func TestTokenizeStrings(t *testing.T) {
 func TestTokenizeErrors(t *testing.T) {
 	a := assert.New(t)
 	a.RunCases("lexical failures", func(a assert.A, c ec) {
-		_, err := harp.Tokenize(c.Input)
+		_, err := harp.Tokenize(src(c.Input))
 		if c.Want == "" {
 			a.NoError(err)
 		} else {
@@ -186,19 +201,19 @@ func TestTokenizeErrors(t *testing.T) {
 	// that digits never produce invalid start.
 	a.Run("digits are ints not errors", func(a assert.A) {
 		for _, tc := range []string{"0", "1", "9", "+1", "-1"} {
-			_, err := harp.Tokenize(tc)
+			_, err := harp.Tokenize(src(tc))
 			a.NoError(err)
 		}
 	})
 
 	a.Run("error mentions offending text", func(a assert.A) {
-		_, err := harp.Tokenize("#oops")
+		_, err := harp.Tokenize(src("#oops"))
 		a.ErrorContains(err, "invalid token start")
 		a.StringContains(err.Error(), "#")
 	})
 
 	a.Run("boundary error mentions char", func(a assert.A) {
-		_, err := harp.Tokenize("12x")
+		_, err := harp.Tokenize(src("12x"))
 		a.ErrorContains(err, "invalid token boundary")
 	})
 }

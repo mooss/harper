@@ -1,7 +1,7 @@
 .PHONY: bench fmt install lint selftests test update-bagend
 
 bench:
-	@python3 scripts/bench.py lex
+	@for file in lex harp; do python3 scripts/bench.py $$file; done
 
 fmt:
 	@go fmt ./...

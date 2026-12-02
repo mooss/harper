@@ -6,6 +6,8 @@ import (
 	"strings"
 	"testing"
 	"unicode"
+
+	"github.com/mooss/harper/go/core"
 )
 
 // lispBenchKind is the token type used by the benchmark Lisp dialect.
@@ -227,7 +229,7 @@ func lispBenchDrain(b *testing.B, input string) {
 	scan := lispBenchDialect.Scanner()
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		seq := TokenIterator(input, scan)
+		seq := TokenIterator(core.NewSource("<benchmark>", input), scan)
 		n := 0
 		errs := []error{}
 		for _, err := range seq {

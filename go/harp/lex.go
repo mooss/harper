@@ -23,9 +23,9 @@ var lexer = lex.Dialect[Kind]{
 	},
 }
 
-// Tokenize splits a Harp program into its atomic parts.
-func Tokenize(program string) ([]Token, error) {
-	return lie.CollectE(lex.TokenIterator(program, lexer.Scanner()))
+// Tokenize splits a Harp source into its atomic parts.
+func Tokenize(src *core.Source) ([]Token, error) {
+	return lie.CollectE(lex.TokenIterator(src, lexer.Scanner()))
 }
 
 //revive:disable:line-length-limit
