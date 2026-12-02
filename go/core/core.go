@@ -40,15 +40,18 @@ func (s Span) Text() string {
 	return s.Src.Content[s.Start:s.End]
 }
 
-// String returns the file:line:col location of the span start, counting newlines in the source
-// only when called.
+// String returns the file:line:col location of the span start, counting newlines in the source only
+// when called.
+// Columns count Unicode code points (runes) from the start of the line, not bytes, so a multi-byte
+// character advances the column by one.
 func (s Span) String() string {
 	if s.Src == nil {
 		return fmt.Sprintf("byte %d", s.Start)
 	}
 	line, col := 1, 1
-	for i := 0; i < s.Start && i < len(s.Src.Content); i++ {
-		if s.Src.Content[i] == '\n' {
+	end := min(s.Start, len(s.Src.Content))
+	for _, r := range s.Src.Content[:end] {
+		if r == '\n' {
 			line++
 			col = 1
 		} else {
