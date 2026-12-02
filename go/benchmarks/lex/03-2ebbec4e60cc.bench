@@ -1,0 +1,221 @@
+# date: 2026-12-02T01:29:44.758201+00:00
+# go version: go version go1.27.4 linux/amd64
+# GOOS/GOARCH: linux/amd64
+# CPU: AMD Custom APU 0405
+# NumCPU: 8
+# GOMAXPROCS: 
+# GOGC: 
+# CGO_ENABLED: 0
+# worktree: clean
+# cmd: go test -bench=. -benchmem -benchtime=1s -count=10 -run=NONE ./lex
+# commit: 2ebbec4e60cc849a8932d2648b3b4fffcc064926
+# commit-date: 2026-11-25T22:48:55+01:00
+# commit-subject: Make `lex.TokenIterator` return a single `iter.Seq2`
+# branch: (detached)
+
+goos: linux
+goarch: amd64
+pkg: github.com/mooss/harper/go/lex
+cpu: AMD Custom APU 0405
+BenchmarkLexerSynthetic1K-8        	   41556	     28868 ns/op	  38.00 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerSynthetic1K-8        	   41737	     28804 ns/op	  38.08 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerSynthetic1K-8        	   41845	     28842 ns/op	  38.03 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerSynthetic1K-8        	   41491	     28812 ns/op	  38.07 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerSynthetic1K-8        	   41760	     29030 ns/op	  37.79 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerSynthetic1K-8        	   41667	     29115 ns/op	  37.68 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerSynthetic1K-8        	   41679	     28867 ns/op	  38.00 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerSynthetic1K-8        	   41529	     28975 ns/op	  37.86 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerSynthetic1K-8        	   41672	     29167 ns/op	  37.61 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerSynthetic1K-8        	   41380	     28970 ns/op	  37.87 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerSynthetic64K-8       	     621	   1922420 ns/op	  34.09 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerSynthetic64K-8       	     624	   1928752 ns/op	  33.98 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerSynthetic64K-8       	     624	   1933537 ns/op	  33.90 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerSynthetic64K-8       	     627	   1916393 ns/op	  34.20 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerSynthetic64K-8       	     622	   1923282 ns/op	  34.08 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerSynthetic64K-8       	     624	   1926639 ns/op	  34.02 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerSynthetic64K-8       	     626	   1925831 ns/op	  34.03 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerSynthetic64K-8       	     625	   1923567 ns/op	  34.07 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerSynthetic64K-8       	     625	   1925140 ns/op	  34.04 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerSynthetic64K-8       	     620	   1930330 ns/op	  33.95 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerSynthetic512K-8      	      76	  15455102 ns/op	  33.92 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerSynthetic512K-8      	      74	  15524691 ns/op	  33.77 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerSynthetic512K-8      	      74	  15484248 ns/op	  33.86 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerSynthetic512K-8      	      76	  15523663 ns/op	  33.77 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerSynthetic512K-8      	      75	  15499763 ns/op	  33.83 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerSynthetic512K-8      	      75	  15479627 ns/op	  33.87 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerSynthetic512K-8      	      74	  15453906 ns/op	  33.93 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerSynthetic512K-8      	      74	  15426339 ns/op	  33.99 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerSynthetic512K-8      	      74	  15502920 ns/op	  33.82 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerSynthetic512K-8      	      76	  15545799 ns/op	  33.73 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/Empty-8  	38111336	        29.86 ns/op	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/Empty-8  	37842948	        29.22 ns/op	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/Empty-8  	42284222	        29.56 ns/op	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/Empty-8  	39267304	        29.38 ns/op	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/Empty-8  	40800868	        29.57 ns/op	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/Empty-8  	39629679	        29.67 ns/op	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/Empty-8  	38670164	        29.30 ns/op	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/Empty-8  	38448864	        29.23 ns/op	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/Empty-8  	37825090	        29.28 ns/op	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/Empty-8  	39928041	        29.32 ns/op	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/WhitespaceOnly-8         	 7539344	       158.3 ns/op	 170.59 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/WhitespaceOnly-8         	 7447070	       158.1 ns/op	 170.80 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/WhitespaceOnly-8         	 7531292	       158.7 ns/op	 170.13 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/WhitespaceOnly-8         	 7473098	       158.0 ns/op	 170.87 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/WhitespaceOnly-8         	 7525488	       159.0 ns/op	 169.81 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/WhitespaceOnly-8         	 7512568	       159.0 ns/op	 169.82 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/WhitespaceOnly-8         	 7536036	       158.2 ns/op	 170.64 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/WhitespaceOnly-8         	 7478202	       158.3 ns/op	 170.59 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/WhitespaceOnly-8         	 7524790	       158.3 ns/op	 170.60 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/WhitespaceOnly-8         	 7447780	       157.8 ns/op	 171.13 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/SingleSymbol-8           	 6755196	       176.0 ns/op	  34.08 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/SingleSymbol-8           	 6681570	       176.6 ns/op	  33.97 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/SingleSymbol-8           	 6777976	       176.1 ns/op	  34.08 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/SingleSymbol-8           	 6706386	       176.1 ns/op	  34.07 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/SingleSymbol-8           	 6719925	       176.6 ns/op	  33.98 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/SingleSymbol-8           	 6708333	       175.9 ns/op	  34.10 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/SingleSymbol-8           	 6713139	       175.4 ns/op	  34.21 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/SingleSymbol-8           	 6726830	       175.6 ns/op	  34.16 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/SingleSymbol-8           	 6800967	       176.6 ns/op	  33.98 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/SingleSymbol-8           	 6826467	       176.0 ns/op	  34.09 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/SimpleAdd-8              	 2518453	       476.4 ns/op	  14.69 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/SimpleAdd-8              	 2507791	       476.9 ns/op	  14.68 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/SimpleAdd-8              	 2509404	       477.5 ns/op	  14.66 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/SimpleAdd-8              	 2499316	       476.8 ns/op	  14.68 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/SimpleAdd-8              	 2505159	       474.6 ns/op	  14.75 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/SimpleAdd-8              	 2519073	       476.5 ns/op	  14.69 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/SimpleAdd-8              	 2507233	       478.1 ns/op	  14.64 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/SimpleAdd-8              	 2509096	       476.7 ns/op	  14.69 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/SimpleAdd-8              	 2505913	       478.5 ns/op	  14.63 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/SimpleAdd-8              	 2502369	       477.4 ns/op	  14.66 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/FibDefun-8               	  385800	      3128 ns/op	  19.50 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/FibDefun-8               	  383161	      3149 ns/op	  19.37 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/FibDefun-8               	  388106	      3100 ns/op	  19.68 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/FibDefun-8               	  387806	      3112 ns/op	  19.60 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/FibDefun-8               	  385749	      3104 ns/op	  19.65 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/FibDefun-8               	  389804	      3111 ns/op	  19.61 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/FibDefun-8               	  389110	      3107 ns/op	  19.64 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/FibDefun-8               	  382911	      3123 ns/op	  19.53 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/FibDefun-8               	  383809	      3158 ns/op	  19.32 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/FibDefun-8               	  376564	      3105 ns/op	  19.65 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/LetLambda-8              	  481425	      2489 ns/op	  20.49 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/LetLambda-8              	  484131	      2485 ns/op	  20.52 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/LetLambda-8              	  482624	      2476 ns/op	  20.60 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/LetLambda-8              	  480288	      2487 ns/op	  20.51 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/LetLambda-8              	  483294	      2498 ns/op	  20.41 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/LetLambda-8              	  478488	      2495 ns/op	  20.44 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/LetLambda-8              	  479683	      2481 ns/op	  20.56 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/LetLambda-8              	  485689	      2485 ns/op	  20.52 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/LetLambda-8              	  480058	      2483 ns/op	  20.54 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/LetLambda-8              	  480997	      2482 ns/op	  20.54 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/QuoteQuasiquote-8        	  846088	      1432 ns/op	  18.85 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/QuoteQuasiquote-8        	  825315	      1438 ns/op	  18.78 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/QuoteQuasiquote-8        	  831416	      1432 ns/op	  18.85 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/QuoteQuasiquote-8        	  831424	      1433 ns/op	  18.84 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/QuoteQuasiquote-8        	  843204	      1429 ns/op	  18.90 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/QuoteQuasiquote-8        	  833094	      1430 ns/op	  18.88 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/QuoteQuasiquote-8        	  838615	      1433 ns/op	  18.85 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/QuoteQuasiquote-8        	  833156	      1436 ns/op	  18.80 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/QuoteQuasiquote-8        	  830037	      1427 ns/op	  18.92 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/QuoteQuasiquote-8        	  835125	      1434 ns/op	  18.83 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/StringsEscapes-8         	 1590109	       756.6 ns/op	  71.37 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/StringsEscapes-8         	 1588930	       755.0 ns/op	  71.52 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/StringsEscapes-8         	 1575219	       752.4 ns/op	  71.77 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/StringsEscapes-8         	 1585078	       755.1 ns/op	  71.52 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/StringsEscapes-8         	 1584970	       756.8 ns/op	  71.36 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/StringsEscapes-8         	 1587615	       755.2 ns/op	  71.51 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/StringsEscapes-8         	 1589538	       753.9 ns/op	  71.62 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/StringsEscapes-8         	 1586037	       751.9 ns/op	  71.82 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/StringsEscapes-8         	 1591058	       755.3 ns/op	  71.50 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/StringsEscapes-8         	 1589925	       753.6 ns/op	  71.66 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/Comments-8               	  942300	      1247 ns/op	  48.11 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/Comments-8               	  948621	      1253 ns/op	  47.88 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/Comments-8               	  950317	      1251 ns/op	  47.97 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/Comments-8               	  952338	      1260 ns/op	  47.63 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/Comments-8               	  959499	      1251 ns/op	  47.98 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/Comments-8               	  956014	      1258 ns/op	  47.70 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/Comments-8               	  945434	      1252 ns/op	  47.92 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/Comments-8               	  945787	      1252 ns/op	  47.91 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/Comments-8               	  946432	      1255 ns/op	  47.81 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/Comments-8               	  937156	      1252 ns/op	  47.93 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/DeepNesting-8            	   79867	     15506 ns/op	  33.08 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/DeepNesting-8            	   79878	     15696 ns/op	  32.68 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/DeepNesting-8            	   80842	     15679 ns/op	  32.72 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/DeepNesting-8            	   79374	     15599 ns/op	  32.89 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/DeepNesting-8            	   78075	     15576 ns/op	  32.93 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/DeepNesting-8            	   80497	     15706 ns/op	  32.66 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/DeepNesting-8            	   80444	     15597 ns/op	  32.89 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/DeepNesting-8            	   76768	     15708 ns/op	  32.66 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/DeepNesting-8            	   78267	     15715 ns/op	  32.64 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/DeepNesting-8            	   77604	     15455 ns/op	  33.19 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/LongSymbol-8             	   37190	     32203 ns/op	 127.38 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/LongSymbol-8             	   37236	     32196 ns/op	 127.41 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/LongSymbol-8             	   37236	     32361 ns/op	 126.76 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/LongSymbol-8             	   37249	     32285 ns/op	 127.06 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/LongSymbol-8             	   37130	     32277 ns/op	 127.09 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/LongSymbol-8             	   37099	     32298 ns/op	 127.01 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/LongSymbol-8             	   37146	     32267 ns/op	 127.13 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/LongSymbol-8             	   37227	     32354 ns/op	 126.79 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/LongSymbol-8             	   37060	     32441 ns/op	 126.45 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/LongSymbol-8             	   37180	     32301 ns/op	 126.99 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/ManyIntegers-8           	    3148	    390045 ns/op	  56.40 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/ManyIntegers-8           	    3147	    379238 ns/op	  58.01 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/ManyIntegers-8           	    3147	    381646 ns/op	  57.65 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/ManyIntegers-8           	    3088	    383394 ns/op	  57.38 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/ManyIntegers-8           	    3146	    389070 ns/op	  56.55 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/ManyIntegers-8           	    3157	    383301 ns/op	  57.40 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/ManyIntegers-8           	    3114	    386354 ns/op	  56.94 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/ManyIntegers-8           	    3162	    385640 ns/op	  57.05 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/ManyIntegers-8           	    3157	    386450 ns/op	  56.93 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/ManyIntegers-8           	    3168	    382898 ns/op	  57.46 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/ManyStrings-8            	   18272	     65506 ns/op	 137.39 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/ManyStrings-8            	   18288	     65811 ns/op	 136.75 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/ManyStrings-8            	   18189	     65725 ns/op	 136.94 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/ManyStrings-8            	   18349	     65240 ns/op	 137.95 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/ManyStrings-8            	   17898	     65985 ns/op	 136.39 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/ManyStrings-8            	   18286	     65735 ns/op	 136.91 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/ManyStrings-8            	   18193	     65866 ns/op	 136.64 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/ManyStrings-8            	   18289	     65709 ns/op	 136.97 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/ManyStrings-8            	   18357	     65490 ns/op	 137.43 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/ManyStrings-8            	   18393	     65625 ns/op	 137.14 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/WhitespaceHeavy-8        	 1664452	       719.5 ns/op	  51.43 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/WhitespaceHeavy-8        	 1661299	       722.6 ns/op	  51.20 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/WhitespaceHeavy-8        	 1669471	       722.2 ns/op	  51.23 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/WhitespaceHeavy-8        	 1660708	       720.6 ns/op	  51.35 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/WhitespaceHeavy-8        	 1657987	       721.3 ns/op	  51.30 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/WhitespaceHeavy-8        	 1662475	       719.8 ns/op	  51.40 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/WhitespaceHeavy-8        	 1662262	       721.5 ns/op	  51.28 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/WhitespaceHeavy-8        	 1666981	       720.1 ns/op	  51.38 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/WhitespaceHeavy-8        	 1666616	       720.9 ns/op	  51.32 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerHandCrafted/WhitespaceHeavy-8        	 1660138	       720.4 ns/op	  51.36 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerThroughputBySize/4K-8                	    9942	    121414 ns/op	  33.91 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerThroughputBySize/4K-8                	    9961	    120719 ns/op	  34.10 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerThroughputBySize/4K-8                	    9878	    121107 ns/op	  33.99 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerThroughputBySize/4K-8                	    9673	    120944 ns/op	  34.04 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerThroughputBySize/4K-8                	    9925	    121341 ns/op	  33.93 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerThroughputBySize/4K-8                	    9864	    120821 ns/op	  34.08 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerThroughputBySize/4K-8                	    9536	    121535 ns/op	  33.88 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerThroughputBySize/4K-8                	    9694	    121972 ns/op	  33.75 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerThroughputBySize/4K-8                	    9984	    122017 ns/op	  33.74 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerThroughputBySize/4K-8                	    9931	    121892 ns/op	  33.78 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerThroughputBySize/64K-8               	     612	   1964211 ns/op	  33.41 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerThroughputBySize/64K-8               	     607	   1954641 ns/op	  33.58 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerThroughputBySize/64K-8               	     604	   1982767 ns/op	  33.10 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerThroughputBySize/64K-8               	     613	   1968950 ns/op	  33.33 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerThroughputBySize/64K-8               	     609	   1966278 ns/op	  33.38 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerThroughputBySize/64K-8               	     610	   1963142 ns/op	  33.43 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerThroughputBySize/64K-8               	     614	   1961785 ns/op	  33.46 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerThroughputBySize/64K-8               	     613	   1979769 ns/op	  33.15 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerThroughputBySize/64K-8               	     612	   1990939 ns/op	  32.97 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerThroughputBySize/64K-8               	     614	   1969957 ns/op	  33.32 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerThroughputBySize/256K-8              	     154	   7790335 ns/op	  33.66 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerThroughputBySize/256K-8              	     153	   7770839 ns/op	  33.74 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerThroughputBySize/256K-8              	     153	   7768461 ns/op	  33.75 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerThroughputBySize/256K-8              	     153	   7799613 ns/op	  33.62 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerThroughputBySize/256K-8              	     153	   7800011 ns/op	  33.62 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerThroughputBySize/256K-8              	     154	   7792045 ns/op	  33.65 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerThroughputBySize/256K-8              	     153	   7731074 ns/op	  33.92 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerThroughputBySize/256K-8              	     153	   7828153 ns/op	  33.50 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerThroughputBySize/256K-8              	     154	   7761559 ns/op	  33.78 MB/s	      32 B/op	       1 allocs/op
+BenchmarkLexerThroughputBySize/256K-8              	     153	   7789742 ns/op	  33.66 MB/s	      32 B/op	       1 allocs/op
+PASS
+ok  	github.com/mooss/harper/go/lex	290.605s

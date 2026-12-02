@@ -1,0 +1,81 @@
+# date: 2026-12-02T01:36:58.231805+00:00
+# go version: go version go1.27.4 linux/amd64
+# GOOS/GOARCH: linux/amd64
+# CPU: AMD Custom APU 0405
+# NumCPU: 8
+# GOMAXPROCS: 
+# GOGC: 
+# CGO_ENABLED: 0
+# worktree: clean
+# cmd: go test -bench=. -benchmem -benchtime=1s -count=10 -run=NONE ./harp
+# commit: 3a45f68eeab2390dfe98a74b6d537c76b3264955
+# commit-date: 2026-11-28T07:49:56+01:00
+# commit-subject: Remove `fun.Variadic` and `lib.AsSlice`
+# branch: (detached)
+
+goos: linux
+goarch: amd64
+pkg: github.com/mooss/harper/go/harp
+cpu: AMD Custom APU 0405
+BenchmarkPlusDirect-8     	455835615	         2.605 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlusDirect-8     	463137475	         2.591 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlusDirect-8     	462025363	         2.595 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlusDirect-8     	463664750	         2.587 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlusDirect-8     	462698444	         2.585 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlusDirect-8     	462222423	         2.594 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlusDirect-8     	462673788	         2.598 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlusDirect-8     	464424063	         2.583 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlusDirect-8     	463055782	         2.589 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlusDirect-8     	463592242	         2.589 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlusBuiltin-8    	130665577	         9.182 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlusBuiltin-8    	130711255	         9.180 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlusBuiltin-8    	130229158	         9.212 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlusBuiltin-8    	130604472	         9.188 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlusBuiltin-8    	129458929	         9.258 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlusBuiltin-8    	130269001	         9.203 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlusBuiltin-8    	130782762	         9.175 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlusBuiltin-8    	129544284	         9.252 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlusBuiltin-8    	130702018	         9.180 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlusBuiltin-8    	130267629	         9.215 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLtBuiltin-8      	134499049	         8.926 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLtBuiltin-8      	134147845	         8.938 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLtBuiltin-8      	133714586	         8.974 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLtBuiltin-8      	132105775	         9.048 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLtBuiltin-8      	133329092	         8.996 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLtBuiltin-8      	133872786	         8.957 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLtBuiltin-8      	132901563	         9.014 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLtBuiltin-8      	133325536	         8.997 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLtBuiltin-8      	132870021	         9.030 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLtBuiltin-8      	133962208	         8.953 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEnvGetRoot-8     	100000000	        10.36 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEnvGetRoot-8     	100000000	        10.43 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEnvGetRoot-8     	100000000	        10.45 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEnvGetRoot-8     	100000000	        10.35 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEnvGetRoot-8     	100000000	        10.38 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEnvGetRoot-8     	100000000	        10.50 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEnvGetRoot-8     	100000000	        10.50 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEnvGetRoot-8     	100000000	        10.36 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEnvGetRoot-8     	100000000	        10.38 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEnvGetRoot-8     	100000000	        10.34 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEnvGetNested-8   	85163193	        14.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEnvGetNested-8   	84702669	        14.34 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEnvGetNested-8   	80600240	        14.10 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEnvGetNested-8   	81833372	        14.21 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEnvGetNested-8   	78705699	        14.97 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEnvGetNested-8   	78680511	        14.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEnvGetNested-8   	74453095	        14.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEnvGetNested-8   	78403536	        14.43 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEnvGetNested-8   	84718330	        14.21 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEnvGetNested-8   	85081497	        14.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlusViaEnv-8     	99441643	        12.07 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlusViaEnv-8     	99101005	        12.01 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlusViaEnv-8     	96437067	        11.97 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlusViaEnv-8     	96259538	        12.22 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlusViaEnv-8     	96051044	        11.99 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlusViaEnv-8     	99972848	        11.98 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlusViaEnv-8     	97517314	        12.16 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlusViaEnv-8     	97696495	        12.06 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlusViaEnv-8     	98576894	        12.05 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlusViaEnv-8     	93316399	        12.06 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	github.com/mooss/harper/go/harp	69.774s
