@@ -242,8 +242,8 @@ func TestReadStrReader(t *testing.T) {
 	a.Run("peek next", func(a assert.A) {
 		r := a.Must(harp.ReadSource(src("1 2")))
 		p1 := r.Peek()
-		if p1.Value != "1" {
-			a.Fatalf("peek = %q, want %q", p1.Value, "1")
+		if p1.Text() != "1" {
+			a.Fatalf("peek = %q, want %q", p1.Text(), "1")
 		}
 		if r.Done() {
 			a.Fatal("peek advanced input")
@@ -251,8 +251,8 @@ func TestReadStrReader(t *testing.T) {
 		n1 := r.Next()
 		a.Equal(n1, p1)
 		p2 := r.Peek()
-		if p2.Value != "2" {
-			a.Fatalf("peek = %q, want %q", p2.Value, "2")
+		if p2.Text() != "2" {
+			a.Fatalf("peek = %q, want %q", p2.Text(), "2")
 		}
 		v := a.Must(r.ReadForm())
 		a.Equal(v, typ.Int(2))

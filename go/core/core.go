@@ -64,6 +64,7 @@ func (s Span) String() string {
 // Token is a token of type T, its source text and its location within a source.
 type Token[T any] struct {
 	Type     T
-	Value    string
 	Location Span
 }
+
+func (tok Token[T]) Text() string { return tok.Location.Text() }

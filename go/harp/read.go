@@ -51,29 +51,29 @@ func mkLst(elements []any) (any, error) { return typ.List(elements), nil }
 
 // mkInt constructs an int from the given input token.
 func mkInt(tok Token) (any, error) {
-	i, err := strconv.ParseInt(tok.Value, 10, bits.UintSize)
+	i, err := strconv.ParseInt(tok.Text(), 10, bits.UintSize)
 	return typ.Int(i), err
 }
 
 // mkStr constructs a string from the given input token.
 func mkStr(tok Token) (any, error) {
-	s, err := lib.Unquote(tok.Value)
+	s, err := lib.Unquote(tok.Text())
 	return typ.String(s), err
 }
 
 // mkSym constructs a symbol from the given input token, handling true, false and keywords as
 // special cases.
 func mkSym(tok Token) (any, error) {
-	switch tok.Value {
+	switch tok.Text() {
 	case "true":
 		return typ.Bool(true), nil
 	case "false":
 		return typ.Bool(false), nil
 	}
-	if len(tok.Value) > 0 && tok.Value[0] == ':' {
-		return typ.Keyword(tok.Value[1:]), nil
+	if len(tok.Text()) > 0 && tok.Text()[0] == ':' {
+		return typ.Keyword(tok.Text()[1:]), nil
 	}
-	return typ.Symbol(tok.Value), nil
+	return typ.Symbol(tok.Text()), nil
 }
 
 // apply wraps the next form within a list application starting with the given symbol.

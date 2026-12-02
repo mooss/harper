@@ -47,13 +47,13 @@ func (l *Lexer) Current() string {
 // Failure returns an error locating the current token and advances the token start.
 func (l *Lexer) Failure(reason LexicalFailure) error {
 	token := l.Produce("")
-	return fmt.Errorf("lexer: %s: %s at %#q", token.Location, reason, token.Value)
+	return fmt.Errorf("lexer: %s: %s at %#q", token.Location, reason, token.Text())
 }
 
 // Failuref returns a formatted error locating the current token and advances the token start.
 func (l *Lexer) Failuref(reason LexicalFailure, msg string, args ...any) error {
 	token := l.Produce("")
-	args = append([]any{token.Location, reason, token.Value}, args...)
+	args = append([]any{token.Location, reason, token.Text()}, args...)
 	return fmt.Errorf("lexer: %s: %s at %#q: "+msg, args...)
 }
 
@@ -113,7 +113,7 @@ func (l *Lexer) Pos() int { return l.pos }
 
 // Produce returns the current token, with its span, and advances the token start.
 func (l *Lexer) Produce[T any](typ T) core.Token[T] {
-	token := core.Token[T]{Type: typ, Value: l.Current(), Location: core.Span{Src: l.src, Start: l.start, End: l.pos}}
+	token := core.Token[T]{Type: typ, Location: core.Span{Src: l.src, Start: l.start, End: l.pos}}
 	l.start = l.pos
 	return token
 }

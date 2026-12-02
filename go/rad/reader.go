@@ -85,7 +85,7 @@ func (r *Reader[K, V]) buildAtom(t core.Token[K]) (V, error) {
 		}
 		return v, nil
 	}
-	return zero, r.erf("unexpected token %q", t.Value)
+	return zero, r.erf("unexpected token %q", t.Text())
 }
 
 // erf returns a reader error formatted with msg and args.
@@ -97,14 +97,14 @@ func (r *Reader[K, V]) readAtom(t core.Token[K]) (V, error) {
 	var zero V
 
 	if r.spec.delimKinds[t.Type] {
-		if r.spec.closes[t.Value] {
-			return zero, r.erf("unexpected closing %q", t.Value)
+		if r.spec.closes[t.Text()] {
+			return zero, r.erf("unexpected closing %q", t.Text())
 		}
-		return zero, r.erf("unexpected delimiter %q", t.Value)
+		return zero, r.erf("unexpected delimiter %q", t.Text())
 	}
 
 	if r.spec.prefixKinds[t.Type] {
-		return zero, r.erf("unexpected sigil %q", t.Value)
+		return zero, r.erf("unexpected sigil %q", t.Text())
 	}
 
 	return r.buildAtom(t)
@@ -113,7 +113,7 @@ func (r *Reader[K, V]) readAtom(t core.Token[K]) (V, error) {
 // readCompound dispatches a read delimiter to the appropriate read* method.
 func (r *Reader[K, V]) readCompound(t core.Token[K]) (V, bool, error) {
 	var zero V
-	open, ok := r.spec.opens[token[K]{t.Type, t.Value}]
+	open, ok := r.spec.opens[token[K]{t.Type, t.Text()}]
 	if !ok {
 		return zero, false, nil
 	}
@@ -130,12 +130,12 @@ func (r *Reader[K, V]) readCompound(t core.Token[K]) (V, bool, error) {
 
 func (r *Reader[K, V]) readPrefix(t core.Token[K]) (V, bool, error) {
 	var zero V
-	expand, ok := r.spec.prefixes[token[K]{t.Type, t.Value}]
+	expand, ok := r.spec.prefixes[token[K]{t.Type, t.Text()}]
 	if !ok {
 		return zero, false, nil
 	}
 	if r.Done() {
-		return zero, true, r.erf("dangling prefix %q (missing form)", t.Value)
+		return zero, true, r.erf("dangling prefix %q (missing form)", t.Text())
 	}
 	n, err := r.ReadForm()
 	if err != nil {
@@ -153,7 +153,7 @@ func (r *Reader[K, V]) readSequence(untilValue string, untilType K) ([]V, error)
 			return nil, r.erf("unbalanced expression (missing %q)", untilValue)
 		}
 		p := r.Peek()
-		if p.Type == untilType && p.Value == untilValue {
+		if p.Type == untilType && p.Text() == untilValue {
 			r.Next()
 			break
 		}

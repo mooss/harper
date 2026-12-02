@@ -1,5 +1,5 @@
-github.com/mooss/bagend v0.0.0-20261201063950-a13d23a6987c h1:mLcdlZBLTYb5EadgqMSx5ohDycRSpjo3lA3G2EkdXB8=
-github.com/mooss/bagend v0.0.0-20261201063950-a13d23a6987c/go.mod h1:75SsRhK4iinAN9Lnotsj+ZgPjFYSQJ9kaZE27P12ENw=
+github.com/mooss/bagend v0.0.0-20261202034919-097a9cd4dce2 h1:V9ucWZorCnpZoH34Sh9qigA4ZNtAzLzdHOr25rP1Mfg=
+github.com/mooss/bagend v0.0.0-20261202034919-097a9cd4dce2/go.mod h1:75SsRhK4iinAN9Lnotsj+ZgPjFYSQJ9kaZE27P12ENw=
 golang.org/x/sys v0.49.0 h1:XbzkgYJHdqh/8m2Uu0W/dQv8nktxx4BFHp1M0gROTXA=
 golang.org/x/sys v0.49.0/go.mod h1:hNLxWAXmnKAxqDtdwIYC4bM9oQPEecfsnNMuSxOs3og=
 golang.org/x/term v0.47.0 h1:cpyOwQkr2Nzxe2p6KnrTG7Ei2wtzjsuSjhpXXepZ/BM=

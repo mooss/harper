@@ -5,7 +5,6 @@ import (
 	"testing"
 
 	"github.com/mooss/bagend/go/assert"
-	"github.com/mooss/bagend/go/fun/eager/lie"
 	"github.com/mooss/harper/go/core"
 	"github.com/mooss/harper/go/harp"
 )
@@ -15,30 +14,45 @@ func src(input string) *core.Source { return core.NewSource("<test.harp>", input
 
 func mustTokenize(a assert.A, program string) []harp.Token {
 	a.Helper()
-	return stripSpans(a.Must(harp.Tokenize(src(program))))
+	return a.Must(harp.Tokenize(src(program)))
 }
 
-type ic = assert.Case[string, struct{}]     // Input case.
-type tc = assert.Case[string, []harp.Token] // Token case.
-type ec = assert.Case[string, string]       // Error case.
+type ic = assert.Case[string, struct{}]  // Input case.
+type tc = assert.Case[string, []wantTok] // Token case.
+type ec = assert.Case[string, string]    // Error case.
+
+// wantTok is the expected type and source text of a token, independent of locations.
+type wantTok struct {
+	Kind harp.Kind
+	Text string
+}
 
 // Token utilities to reduce boilerplate.
-func del(v string) harp.Token              { return harp.Token{Type: harp.KindDelimiter, Value: v} }
-func sym(v string) harp.Token              { return harp.Token{Type: harp.KindSymbol, Value: v} }
-func num(v string) harp.Token              { return harp.Token{Type: harp.KindInt, Value: v} }
-func str(v string) harp.Token              { return harp.Token{Type: harp.KindDQS, Value: v} }
-func sig(v string) harp.Token              { return harp.Token{Type: harp.KindSigil, Value: v} }
-func toks(args ...harp.Token) []harp.Token { return args }
+func del(text string) wantTok        { return wantTok{Kind: harp.KindDelimiter, Text: text} }
+func sym(text string) wantTok        { return wantTok{Kind: harp.KindSymbol, Text: text} }
+func num(text string) wantTok        { return wantTok{Kind: harp.KindInt, Text: text} }
+func str(text string) wantTok        { return wantTok{Kind: harp.KindDQS, Text: text} }
+func sig(text string) wantTok        { return wantTok{Kind: harp.KindSigil, Text: text} }
+func toks(args ...wantTok) []wantTok { return args }
 
-// stripSpan returns a copy of tok with Span cleared, so assertions on Type and Value stay
-// independent of source locations.
-func stripSpan(tok harp.Token) harp.Token {
-	tok.Location = core.Span{}
-	return tok
+// tokensEqual reports whether got matches want in type and source text.
+func tokensEqual(got []harp.Token, want []wantTok) bool {
+	if len(got) != len(want) {
+		return false
+	}
+	for i := range got {
+		if got[i].Type != want[i].Kind || got[i].Text() != want[i].Text {
+			return false
+		}
+	}
+	return true
 }
 
-// stripSpans returns a copy of toks with all Spans cleared, preserving nil.
-func stripSpans(toks []harp.Token) []harp.Token { return lie.Map(stripSpan, toks) }
+// assertTokens compares token streams by type and text, abstracting location boilerplate.
+func assertTokens(a assert.A, got []harp.Token, want []wantTok) {
+	a.Helper()
+	a.Compare(got, want, "tokensEqual", tokensEqual)
+}
 
 func TestTokenizeEmpty(t *testing.T) {
 	a := assert.New(t)
@@ -58,7 +72,7 @@ func TestTokenizeEmpty(t *testing.T) {
 func TestTokenizeDelimiters(t *testing.T) {
 	a := assert.New(t)
 	a.RunCases("delimiters", func(a assert.A, c tc) {
-		a.Equal(mustTokenize(a, c.Input), c.Want)
+		assertTokens(a, mustTokenize(a, c.Input), c.Want)
 	}, tc{Name: "open", Input: "(", Want: toks(del("("))},
 		tc{Name: "close", Input: ")", Want: toks(del(")"))},
 		tc{Name: "pair", Input: "()", Want: toks(del("("), del(")"))},
@@ -72,7 +86,7 @@ func TestTokenizeDelimiters(t *testing.T) {
 func TestTokenizeWhitespaceAndComments(t *testing.T) {
 	a := assert.New(t)
 	a.RunCases("whitespace skipping", func(a assert.A, c tc) {
-		a.Equal(mustTokenize(a, c.Input), c.Want)
+		assertTokens(a, mustTokenize(a, c.Input), c.Want)
 	}, tc{Name: "space separated", Input: "a b", Want: toks(sym("a"), sym("b"))},
 		tc{Name: "tab separated", Input: "a\tb", Want: toks(sym("a"), sym("b"))},
 		tc{Name: "newline separated", Input: "a\nb", Want: toks(sym("a"), sym("b"))},
@@ -91,7 +105,7 @@ func TestTokenizeWhitespaceAndComments(t *testing.T) {
 func TestTokenizeIntegers(t *testing.T) {
 	a := assert.New(t)
 	a.RunCases("integers", func(a assert.A, c tc) {
-		a.Equal(mustTokenize(a, c.Input), c.Want)
+		assertTokens(a, mustTokenize(a, c.Input), c.Want)
 	}, tc{Name: "zero", Input: "0", Want: toks(num("0"))},
 		tc{Name: "simple", Input: "42", Want: toks(num("42"))},
 		tc{Name: "leading zeros", Input: "007", Want: toks(num("007"))},
@@ -115,7 +129,7 @@ func TestTokenizeIntegers(t *testing.T) {
 func TestTokenizeSymbols(t *testing.T) {
 	a := assert.New(t)
 	a.RunCases("symbols", func(a assert.A, c tc) {
-		a.Equal(mustTokenize(a, c.Input), c.Want)
+		assertTokens(a, mustTokenize(a, c.Input), c.Want)
 	}, tc{Name: "simple", Input: "foo", Want: toks(sym("foo"))},
 		tc{Name: "define", Input: "define", Want: toks(sym("define"))},
 		tc{Name: "with digits", Input: "a1", Want: toks(sym("a1"))},
@@ -136,7 +150,7 @@ func TestTokenizeSymbols(t *testing.T) {
 func TestTokenizeSigil(t *testing.T) {
 	a := assert.New(t)
 	a.RunCases("sigil quote", func(a assert.A, c tc) {
-		a.Equal(mustTokenize(a, c.Input), c.Want)
+		assertTokens(a, mustTokenize(a, c.Input), c.Want)
 	}, tc{Name: "lone", Input: "'", Want: toks(sig("'"))},
 		tc{Name: "double", Input: "''", Want: toks(sig("'"), sig("'"))},
 		tc{Name: "quote symbol", Input: "'a", Want: toks(sig("'"), sym("a"))},
@@ -150,7 +164,7 @@ func TestTokenizeSigil(t *testing.T) {
 func TestTokenizeStrings(t *testing.T) {
 	a := assert.New(t)
 	a.RunCases("double quoted strings", func(a assert.A, c tc) {
-		a.Equal(mustTokenize(a, c.Input), c.Want)
+		assertTokens(a, mustTokenize(a, c.Input), c.Want)
 	}, tc{Name: "empty", Input: "\"\"", Want: toks(str("\"\""))},
 		tc{Name: "simple", Input: "\"hi\"", Want: toks(str("\"hi\""))},
 		tc{Name: "with spaces", Input: "\"hello world\"", Want: toks(str("\"hello world\""))},
@@ -221,7 +235,7 @@ func TestTokenizeErrors(t *testing.T) {
 func TestTokenizePrograms(t *testing.T) {
 	a := assert.New(t)
 	a.RunCases("full programs", func(a assert.A, c tc) {
-		a.Equal(mustTokenize(a, c.Input), c.Want)
+		assertTokens(a, mustTokenize(a, c.Input), c.Want)
 	}, tc{
 		Name:  "define",
 		Input: "(define x 42)",
@@ -250,20 +264,8 @@ func TestTokenizePrograms(t *testing.T) {
 	)
 
 	a.Run("token values preserve source", func(a assert.A) {
-		got := mustTokenize(a, "(foo 123 \"bar\" 'baz)")
-		wantVals := []string{"(", "foo", "123", "\"bar\"", "'", "baz", ")"}
-		a.Equal(len(got), len(wantVals))
-		for i, w := range wantVals {
-			a.Equal(got[i].Value, w)
-		}
-	})
-
-	a.Run("token types in order", func(a assert.A) {
-		got := mustTokenize(a, "(foo 123 \"bar\" 'baz)")
-		wantTypes := []harp.Kind{harp.KindDelimiter, harp.KindSymbol, harp.KindInt, harp.KindDQS, harp.KindSigil, harp.KindSymbol, harp.KindDelimiter}
-		a.Equal(len(got), len(wantTypes))
-		for i, w := range wantTypes {
-			a.Equal(got[i].Type, w)
-		}
+		assertTokens(a, mustTokenize(a, "(foo 123 \"bar\" 'baz)"), toks(
+			del("("), sym("foo"), num("123"), str("\"bar\""), sig("'"), sym("baz"), del(")"),
+		))
 	})
 }
