@@ -3,6 +3,7 @@ package core
 import (
 	"fmt"
 	"os"
+	"unsafe"
 )
 
 // Source is a named unit of text input.
@@ -34,10 +35,12 @@ type Span struct {
 
 // Text returns the source text covered by the span.
 func (s Span) Text() string {
-	if s.Src == nil {
+	if s.Src == nil || s.Start <= s.End {
 		return ""
 	}
-	return s.Src.Content[s.Start:s.End]
+
+	start := unsafe.Add(unsafe.Pointer(unsafe.StringData(s.Src.Content)), s.Start)
+	return unsafe.String((*byte)(start), s.End-s.Start)
 }
 
 // String returns the file:line:col location of the span start, counting newlines in the source only
