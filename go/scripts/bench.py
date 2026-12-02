@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 
 import argparse
+import os
 import platform
 import re
 import subprocess
 import tempfile
+from datetime import datetime, timezone
 from pathlib import Path
 
 
@@ -18,19 +20,47 @@ def cpu_model():
     return platform.processor() or platform.machine()
 
 
-def collect_header(cmd, dirty):
-    go_version = subprocess.check_output(["go", "version"], text=True).strip()
-    goos, goarch = subprocess.check_output(
-        ["go", "env", "GOOS", "GOARCH"], text=True
-    ).split()
-    return [
+def git_commit_info(repo="."):
+    """Resolve the full commit SHA, date, subject and branch inside repo."""
+    sha, date, subject = subprocess.check_output(
+        ["git", "log", "-1", "--format=%H%n%cI%n%s"], text=True, cwd=repo
+    ).splitlines()
+    branch = subprocess.check_output(
+        ["git", "branch", "--show-current"], text=True, cwd=repo
+    ).strip()
+    return {"sha": sha, "date": date, "subject": subject, "branch": branch}
+
+
+def collect_header(cmd, dirty, repo=".", commit=None):
+    go_version = subprocess.check_output(["go", "version"], text=True, cwd=repo).strip()
+    goos, goarch, gomaxprocs, gogc, cgo_enabled = subprocess.check_output(
+        ["go", "env", "GOOS", "GOARCH", "GOMAXPROCS", "GOGC", "CGO_ENABLED"],
+        text=True,
+        cwd=repo,
+    ).splitlines()
+    header = [
+        f"# date: {datetime.now(timezone.utc).isoformat()}",
         f"# go version: {go_version}",
         f"# GOOS/GOARCH: {goos}/{goarch}",
         f"# CPU: {cpu_model()}",
+        f"# NumCPU: {os.cpu_count()}",
+        f"# GOMAXPROCS: {gomaxprocs}",
+        f"# GOGC: {gogc}",
+        f"# CGO_ENABLED: {cgo_enabled}",
         f"# worktree: {'dirty' if dirty else 'clean'}",
         f"# cmd: {' '.join(cmd)}",
-        "",
     ]
+    if commit:
+        header.extend(
+            [
+                f"# commit: {commit['sha']}",
+                f"# commit-date: {commit['date']}",
+                f"# commit-subject: {commit['subject']}",
+                f"# branch: {commit['branch'] or '(detached)'}",
+            ]
+        )
+    header.append("")
+    return header
 
 
 def run_and_tee(cmd, output_path, cwd=None, header_lines=()):
@@ -78,28 +108,26 @@ def main():
     previous = max(existing, default=None, key=lambda item: item[0])
     number = previous[0] + 1 if previous else 1
 
-    if args.commit:
-        dirty = False
-    else:
-        status = subprocess.check_output(["git", "status", "--porcelain"], text=True)
-        dirty = bool(status.strip())
-
-    commit = subprocess.check_output(
-        ["git", "rev-parse", "--short", args.commit or "HEAD"], text=True
-    ).strip()
-    benchmark = benchmark_dir / f"{number:02d}-{commit}.bench"
-
     package = f"./{folder.as_posix()}"
     cmd = ["go", "test", "-bench=.", "-benchmem", "-benchtime=1s", "-count=10", "-run=NONE", package]
-    header = collect_header(cmd, dirty)
+
     if args.commit:
         worktree = tempfile.mkdtemp(prefix="bench-")
         subprocess.check_call(["git", "worktree", "add", worktree, args.commit])
         try:
+            # Resolve the commit inside the worktree we actually bench in.
+            commit = git_commit_info(worktree)
+            benchmark = benchmark_dir / f"{number:02d}-{commit['sha'][:12]}.bench"
+            header = collect_header(cmd, dirty=False, repo=worktree, commit=commit)
             run_and_tee(cmd, benchmark, cwd=worktree + "/go", header_lines=header)
         finally:
             subprocess.check_call(["git", "worktree", "remove", "--force", worktree])
     else:
+        status = subprocess.check_output(["git", "status", "--porcelain"], text=True)
+        dirty = bool(status.strip())
+        commit = git_commit_info()
+        benchmark = benchmark_dir / f"{number:02d}-{commit['sha'][:12]}.bench"
+        header = collect_header(cmd, dirty, commit=commit)
         run_and_tee(cmd, benchmark, header_lines=header)
 
     print(f"Saved benchmark to {benchmark}")
