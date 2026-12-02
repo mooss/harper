@@ -1,14 +1,42 @@
 #!/usr/bin/env python3
 
 import argparse
+import platform
 import re
 import subprocess
 import tempfile
 from pathlib import Path
 
 
-def run_and_tee(cmd, output_path, cwd=None):
+def cpu_model():
+    try:
+        for line in Path("/proc/cpuinfo").read_text().splitlines():
+            if line.startswith("model name"):
+                return line.split(":", 1)[1].strip()
+    except OSError:
+        pass
+    return platform.processor() or platform.machine()
+
+
+def collect_header(cmd, dirty):
+    go_version = subprocess.check_output(["go", "version"], text=True).strip()
+    goos, goarch = subprocess.check_output(
+        ["go", "env", "GOOS", "GOARCH"], text=True
+    ).split()
+    return [
+        f"# go version: {go_version}",
+        f"# GOOS/GOARCH: {goos}/{goarch}",
+        f"# CPU: {cpu_model()}",
+        f"# worktree: {'dirty' if dirty else 'clean'}",
+        f"# cmd: {' '.join(cmd)}",
+        "",
+    ]
+
+
+def run_and_tee(cmd, output_path, cwd=None, header_lines=()):
     with output_path.open("w") as output:
+        for line in header_lines:
+            output.write(line + "\n")
         process = subprocess.Popen(
             cmd,
             stdout=subprocess.PIPE,
@@ -50,6 +78,12 @@ def main():
     previous = max(existing, default=None, key=lambda item: item[0])
     number = previous[0] + 1 if previous else 1
 
+    if args.commit:
+        dirty = False
+    else:
+        status = subprocess.check_output(["git", "status", "--porcelain"], text=True)
+        dirty = bool(status.strip())
+
     commit = subprocess.check_output(
         ["git", "rev-parse", "--short", args.commit or "HEAD"], text=True
     ).strip()
@@ -57,15 +91,16 @@ def main():
 
     package = f"./{folder.as_posix()}"
     cmd = ["go", "test", "-bench=.", "-benchmem", "-benchtime=1s", "-count=10", "-run=NONE", package]
+    header = collect_header(cmd, dirty)
     if args.commit:
         worktree = tempfile.mkdtemp(prefix="bench-")
         subprocess.check_call(["git", "worktree", "add", worktree, args.commit])
         try:
-            run_and_tee(cmd, benchmark, cwd=worktree + "/go")
+            run_and_tee(cmd, benchmark, cwd=worktree + "/go", header_lines=header)
         finally:
             subprocess.check_call(["git", "worktree", "remove", "--force", worktree])
     else:
-        run_and_tee(cmd, benchmark)
+        run_and_tee(cmd, benchmark, header_lines=header)
 
     print(f"Saved benchmark to {benchmark}")
 
