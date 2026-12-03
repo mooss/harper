@@ -37,11 +37,11 @@ func ParseOne(src *core.Source) (any, error) {
 }
 
 func ParseAll(src *core.Source) ([]any, error) {
-	toks, err := Tokenize(src)
+	reader, err := ReadSource(src)
 	if err != nil {
 		return nil, err
 	}
-	return spec.ParseAll(toks)
+	return reader.ReadAll()
 }
 
 //////////////

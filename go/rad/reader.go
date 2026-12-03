@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 
+	"github.com/mooss/bagend/go/fun/eager/lie"
 	"github.com/mooss/harper/go/core"
 )
 
@@ -46,13 +47,22 @@ func (r *Reader[K, V]) Peek() core.Token[K] {
 
 func slc[T any](args ...T) []T { return args }
 
+// ReadAll consumes all the input tokens and returns the constructed forms.
+func (r *Reader[K, V]) ReadAll() ([]V, error) {
+	res, err := lie.Harvest(r.ReadForm)
+	if err == io.EOF { //nolint:errorlint
+		return res, nil
+	}
+	return nil, err
+}
+
 // ReadForm constructs the next type from the input tokens, after ensuring that there are tokens
 // left to read.
-// Returns an error wrapping io.EOF when there are no more tokens left to read.
+// Returns io.EOF when there are no more tokens left to read.
 func (r *Reader[K, V]) ReadForm() (V, error) {
 	var zero V
 	if r.Done() {
-		return zero, r.erf(r.where(), "%w", io.EOF)
+		return zero, io.EOF
 	}
 	t := r.Next()
 	for _, fn := range slc(r.readPrefix, r.readCompound) {
