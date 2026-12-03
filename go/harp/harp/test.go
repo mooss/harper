@@ -91,9 +91,10 @@ type testCase struct {
 	source   *core.Source
 	expected string
 	errBehavior
+	assertLine int
 }
 
-func newCase(filename string, lines []string) (testCase, error) {
+func newCase(filename string, lines []string, line int) (testCase, error) {
 	if len(lines) < 2 {
 		msg := "invalid test case, expected at least two lines, got %d (%v)"
 		return testCase{}, fmt.Errorf(msg, len(lines), lines)
@@ -105,11 +106,11 @@ func newCase(filename string, lines []string) (testCase, error) {
 
 	last := lines[len(lines)-1]
 	if expected, found := assertErrPrf.CutLeft(last); found {
-		return testCase{mksource(), expected, wantErr}, nil
+		return testCase{mksource(), expected, wantErr, line}, nil
 	}
 
 	if expected, found := assertLocErrPrf.CutLeft(last); found {
-		return testCase{mksource(), expected, wantLocErr}, nil
+		return testCase{mksource(), expected, wantLocErr, line}, nil
 	}
 
 	expected, wasAssert := assertPrf.CutLeft(last)
@@ -118,7 +119,7 @@ func newCase(filename string, lines []string) (testCase, error) {
 		return testCase{}, fmt.Errorf(msg, assertPrf, assertErrPrf, assertLocErrPrf)
 	}
 
-	return testCase{mksource(), expected, noErr}, nil
+	return testCase{mksource(), expected, noErr, line}, nil
 }
 
 func parseTests(source *core.Source) ([]testCase, error) {
@@ -126,7 +127,12 @@ func parseTests(source *core.Source) ([]testCase, error) {
 	groups := seq.SplitAfter(isAssert, strings.SplitSeq(source.Content, "\n"))
 	finalLine := func(s []string) bool { return len(s) == 1 && len(s[0]) == 0 }
 	groups = seq.Filter(fun.Not(finalLine), groups) // The final empty line must be ignored.
-	mkcase := func(group []string) (testCase, error) { return newCase(source.Filename, group) }
+	line := 0
+	mkcase := func(group []string) (testCase, error) {
+		line += len(group)
+		res, err := newCase(source.Filename, group, line)
+		return res, err
+	}
 	return lie.CollectE(seq.Map2(mkcase, groups))
 }
 
@@ -178,7 +184,7 @@ func (tr testResult) writeSummary(summary *strings.Builder, cfg testConfig, i in
 		return
 	}
 
-	fmt.Fprintf(summary, "test %d: FAIL\n", i+1)
+	fmt.Fprintf(summary, "test %d (line %d): FAIL\n", i+1, tr.assertLine)
 	switch tr.errBehavior {
 	case noErr:
 		if tr.err != nil {
