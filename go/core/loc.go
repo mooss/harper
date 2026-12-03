@@ -2,15 +2,15 @@ package core
 
 import "fmt"
 
-// Span identifies a half-open byte range [Start, End) within a Source.
-type Span struct {
+// Loc identifies a half-open byte range [Start, End) within a Source.
+type Loc struct {
 	Src   *Source
 	Start int
 	End   int
 }
 
 // Text returns the source text covered by the span.
-func (s Span) Text() string {
+func (s Loc) Text() string {
 	if s.Src == nil {
 		return ""
 	}
@@ -21,7 +21,7 @@ func (s Span) Text() string {
 // when called.
 // Columns count Unicode code points (runes) from the start of the line, not bytes, so a multi-byte
 // character advances the column by one.
-func (s Span) String() string {
+func (s Loc) String() string {
 	if s.Src == nil {
 		return fmt.Sprintf("byte %d", s.Start)
 	}

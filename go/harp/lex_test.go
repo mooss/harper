@@ -281,7 +281,7 @@ func TestTokenizeLexicalErrorDiags(t *testing.T) {
 		var d *core.Diag
 		a.Equal(true, errors.As(err, &d))
 		a.Equal(d == nil, false)
-		a.Equal(d.Span.Src == nil, false)
+		a.Equal(d.Loc.Src == nil, false)
 		a.Equal(d.Unwrap() == nil, false)
 		return d
 	}
@@ -291,7 +291,7 @@ func TestTokenizeLexicalErrorDiags(t *testing.T) {
 		a.ErrorContains(d.Unwrap(), c.Want)
 		a.ErrorContains(d, c.Want)
 		a.StringContains(d.Error(), "<test.harp>:")
-		a.StringContains(d.Span.String(), "<test.harp>:")
+		a.StringContains(d.Loc.String(), "<test.harp>:")
 	}, ec{Name: "invalid start", Input: "#", Want: "invalid token start"},
 		ec{Name: "invalid start in list", Input: "(#)", Want: "invalid token start"},
 		ec{Name: "unterminated", Input: "\"abc", Want: "unbalanced double quote"},
@@ -301,26 +301,26 @@ func TestTokenizeLexicalErrorDiags(t *testing.T) {
 
 	a.Run("invalid start span covers offending text", func(a assert.A) {
 		d := asDiag(a, "#")
-		a.Equal(d.Span.Text(), "#")
-		a.Equal(d.Span.String(), "<test.harp>:1:1")
+		a.Equal(d.Loc.Text(), "#")
+		a.Equal(d.Loc.String(), "<test.harp>:1:1")
 	})
 
 	a.Run("invalid start after token points at offender", func(a assert.A) {
 		d := asDiag(a, "a #")
-		a.Equal(d.Span.Text(), "#")
-		a.Equal(d.Span.String(), "<test.harp>:1:3")
+		a.Equal(d.Loc.Text(), "#")
+		a.Equal(d.Loc.String(), "<test.harp>:1:3")
 	})
 
 	a.Run("locations track lines and columns", func(a assert.A) {
 		d := asDiag(a, "a\n#")
-		a.Equal(d.Span.Text(), "#")
-		a.Equal(d.Span.String(), "<test.harp>:2:1")
+		a.Equal(d.Loc.Text(), "#")
+		a.Equal(d.Loc.String(), "<test.harp>:2:1")
 	})
 
 	a.Run("unbalanced quote span starts at quote", func(a assert.A) {
 		d := asDiag(a, "\"abc")
-		a.Equal(d.Span.Text(), "\"abc")
-		a.Equal(d.Span.String(), "<test.harp>:1:1")
+		a.Equal(d.Loc.Text(), "\"abc")
+		a.Equal(d.Loc.String(), "<test.harp>:1:1")
 	})
 
 	a.Run("boundary span mentions boundary char", func(a assert.A) {
@@ -329,6 +329,6 @@ func TestTokenizeLexicalErrorDiags(t *testing.T) {
 		a.StringContains(err.Error(), `'x'`)
 		var d *core.Diag
 		a.Equal(true, errors.As(err, &d))
-		a.StringContains(d.Span.Text(), "12x")
+		a.StringContains(d.Loc.Text(), "12x")
 	})
 }
