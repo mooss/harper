@@ -2,6 +2,7 @@
 package harp_test
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/mooss/bagend/go/assert"
@@ -267,5 +268,67 @@ func TestTokenizePrograms(t *testing.T) {
 		assertTokens(a, mustTokenize(a, "(foo 123 \"bar\" 'baz)"), toks(
 			del("("), sym("foo"), num("123"), str("\"bar\""), sig("'"), sym("baz"), del(")"),
 		))
+	})
+}
+
+func TestTokenizeLexicalErrorDiags(t *testing.T) {
+	a := assert.New(t)
+
+	asDiag := func(a assert.A, input string) *core.Diag {
+		a.Helper()
+		_, err := harp.Tokenize(src(input))
+		a.Equal(err == nil, false)
+		var d *core.Diag
+		a.Equal(true, errors.As(err, &d))
+		a.Equal(d == nil, false)
+		a.Equal(d.Span.Src == nil, false)
+		a.Equal(d.Unwrap() == nil, false)
+		return d
+	}
+
+	a.RunCases("diags carry span and wrap cause", func(a assert.A, c ec) {
+		d := asDiag(a, c.Input)
+		a.ErrorContains(d.Unwrap(), c.Want)
+		a.ErrorContains(d, c.Want)
+		a.StringContains(d.Error(), "<test.harp>:")
+		a.StringContains(d.Span.String(), "<test.harp>:")
+	}, ec{Name: "invalid start", Input: "#", Want: "invalid token start"},
+		ec{Name: "invalid start in list", Input: "(#)", Want: "invalid token start"},
+		ec{Name: "unterminated", Input: "\"abc", Want: "unbalanced double quote"},
+		ec{Name: "int boundary", Input: "123abc", Want: "invalid token boundary"},
+		ec{Name: "symbol boundary", Input: "foo\"bar\"", Want: "invalid token boundary"},
+	)
+
+	a.Run("invalid start span covers offending text", func(a assert.A) {
+		d := asDiag(a, "#")
+		a.Equal(d.Span.Text(), "#")
+		a.Equal(d.Span.String(), "<test.harp>:1:1")
+	})
+
+	a.Run("invalid start after token points at offender", func(a assert.A) {
+		d := asDiag(a, "a #")
+		a.Equal(d.Span.Text(), "#")
+		a.Equal(d.Span.String(), "<test.harp>:1:3")
+	})
+
+	a.Run("locations track lines and columns", func(a assert.A) {
+		d := asDiag(a, "a\n#")
+		a.Equal(d.Span.Text(), "#")
+		a.Equal(d.Span.String(), "<test.harp>:2:1")
+	})
+
+	a.Run("unbalanced quote span starts at quote", func(a assert.A) {
+		d := asDiag(a, "\"abc")
+		a.Equal(d.Span.Text(), "\"abc")
+		a.Equal(d.Span.String(), "<test.harp>:1:1")
+	})
+
+	a.Run("boundary span mentions boundary char", func(a assert.A) {
+		_, err := harp.Tokenize(src("12x"))
+		a.ErrorContains(err, "invalid token boundary")
+		a.StringContains(err.Error(), `'x'`)
+		var d *core.Diag
+		a.Equal(true, errors.As(err, &d))
+		a.StringContains(d.Span.Text(), "12x")
 	})
 }

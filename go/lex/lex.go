@@ -47,14 +47,16 @@ func (l *Lexer) Current() string {
 // Failure returns an error locating the current token and advances the token start.
 func (l *Lexer) Failure(reason LexicalFailure) error {
 	token := l.Produce("")
-	return fmt.Errorf("lexer: %s: %s at %#q", token.Location, reason, token.Text())
+	err := fmt.Errorf("syntax: %s at %#q", reason, token.Text())
+	return &core.Diag{Err: err, Span: token.Location}
 }
 
 // Failuref returns a formatted error locating the current token and advances the token start.
 func (l *Lexer) Failuref(reason LexicalFailure, msg string, args ...any) error {
 	token := l.Produce("")
-	args = append([]any{token.Location, reason, token.Text()}, args...)
-	return fmt.Errorf("lexer: %s: %s at %#q: "+msg, args...)
+	args = append([]any{reason, token.Text()}, args...)
+	err := fmt.Errorf("syntax: %s at %#q: "+msg, args...)
+	return &core.Diag{Err: err, Span: token.Location}
 }
 
 // Forward advances the position of the current token by at most n runes (does not go beyond

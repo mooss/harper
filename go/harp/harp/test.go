@@ -130,9 +130,20 @@ type testResult struct {
 	err error
 }
 
+func (tr testResult) errMsg() string {
+	if tr.err == nil {
+		return ""
+	}
+	//nolint:errorlint
+	if err, isDiag := tr.err.(*core.Diag); isDiag {
+		return err.Unwrap().Error()
+	}
+	return tr.err.Error()
+}
+
 func (tr testResult) Passed() bool {
 	if tr.wantErr {
-		return tr.err != nil && tr.err.Error() == tr.expected
+		return tr.errMsg() == tr.expected
 	}
 	return tr.err == nil && tr.got == tr.expected
 }
@@ -152,12 +163,13 @@ func (tr testResult) writeSummary(summary *strings.Builder, cfg testConfig, i in
 			fmt.Fprintf(summary, msg, tr.expected, tr.got)
 			return
 		}
-		fmt.Fprintf(summary, "  expected error: %s\n  got      error: %s\n", tr.expected, tr.err)
+		msg := "  expected error: %s\n  got      error: %s\n"
+		fmt.Fprintf(summary, msg, tr.expected, tr.errMsg())
 		return
 	}
 
 	if tr.err != nil {
-		fmt.Fprintf(summary, "  error: %s\n", tr.err)
+		fmt.Fprintf(summary, "  error: %s\n", tr.errMsg())
 		return
 	}
 	fmt.Fprintf(summary, "  expected: %s\n  got:      %s\n", tr.expected, tr.got)
