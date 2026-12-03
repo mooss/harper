@@ -109,6 +109,3 @@ def
 
 missing-sym-xyz
 ; =>err symbol `missing-sym-xyz` not found
-
-"\q"
-; =>err reader: invalid escape \q

@@ -1,6 +1,7 @@
 package harp
 
 import (
+	"errors"
 	"math/bits"
 	"strconv"
 
@@ -52,7 +53,7 @@ func mkLst(elements []any) (any, error) { return typ.List(elements), nil }
 // mkInt constructs an int from the given input token.
 func mkInt(tok Token) (any, error) {
 	i, err := strconv.ParseInt(tok.Text(), 10, bits.UintSize)
-	return typ.Int(i), err
+	return typ.Int(i), damn.Qualify(errors.Unwrap(err), "int")
 }
 
 // mkStr constructs a string from the given input token.

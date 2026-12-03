@@ -272,15 +272,15 @@ func TestReadStrReader(t *testing.T) {
 		a.Equal(v, typ.List{typ.Symbol("a"), typ.List{typ.Symbol("quote"), typ.Symbol("b")}})
 	})
 
-	a.Run("error contains reader", func(a assert.A) {
+	a.Run("error contains shape", func(a assert.A) {
 		r := a.Must(harp.ReadSource(src(")")))
 		_, err := r.ReadForm()
 		a.MustError(err)
-		a.ErrorContains(err, "reader")
+		a.ErrorContains(err, "shape")
 		_, err = harp.ParseOne(src("("))
-		a.ErrorContains(err, "reader")
+		a.ErrorContains(err, "shape")
 		_, err = harp.ParseOne(src("'"))
-		a.ErrorContains(err, "reader")
+		a.ErrorContains(err, "shape")
 	})
 }
 

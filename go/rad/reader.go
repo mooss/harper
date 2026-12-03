@@ -52,7 +52,7 @@ func slc[T any](args ...T) []T { return args }
 func (r *Reader[K, V]) ReadForm() (V, error) {
 	var zero V
 	if r.Done() {
-		return zero, r.erf("%w", io.EOF)
+		return zero, r.erf(r.where(), "%w", io.EOF)
 	}
 	t := r.Next()
 	for _, fn := range slc(r.readPrefix, r.readCompound) {
@@ -73,24 +73,19 @@ func (r *Reader[K, V]) Rest() []core.Token[K] {
 	return r.tokens[r.pos:]
 }
 
-/////////////////////
-// Private methods //
+////////////////////////////////////
+// Private read and build methods //
 
 func (r *Reader[K, V]) buildAtom(t core.Token[K]) (V, error) {
 	var zero V
 	if atom, ok := r.spec.atoms[t.Type]; ok {
 		v, err := atom(t)
 		if err != nil {
-			return zero, r.erf("%w", err)
+			return zero, r.erf(t.Loc, "%w", err)
 		}
 		return v, nil
 	}
-	return zero, r.erf("unexpected token %q", t.Text())
-}
-
-// erf returns a reader error formatted with msg and args.
-func (*Reader[K, V]) erf(format string, a ...any) error {
-	return fmt.Errorf("reader: "+format, a...)
+	return zero, r.erf(t.Loc, "unexpected token %q", t.Text())
 }
 
 func (r *Reader[K, V]) readAtom(t core.Token[K]) (V, error) {
@@ -98,13 +93,13 @@ func (r *Reader[K, V]) readAtom(t core.Token[K]) (V, error) {
 
 	if r.spec.delimKinds[t.Type] {
 		if r.spec.closes[t.Text()] {
-			return zero, r.erf("unexpected closing %q", t.Text())
+			return zero, r.erf(t.Loc, "unexpected closing %q", t.Text())
 		}
-		return zero, r.erf("unexpected delimiter %q", t.Text())
+		return zero, r.erf(t.Loc, "unexpected delimiter %q", t.Text())
 	}
 
 	if r.spec.prefixKinds[t.Type] {
-		return zero, r.erf("unexpected sigil %q", t.Text())
+		return zero, r.erf(t.Loc, "unexpected sigil %q", t.Text())
 	}
 
 	return r.buildAtom(t)
@@ -123,7 +118,7 @@ func (r *Reader[K, V]) readCompound(t core.Token[K]) (V, bool, error) {
 	}
 	if open.isTable && len(forms)%open.arity != 0 {
 		msg := "incomplete table literal %q: expected multiple of %d forms"
-		return zero, true, r.erf(msg, open.close, open.arity)
+		return zero, true, r.erf(r.where(), msg, open.close, open.arity)
 	}
 	return r.wrap(open.build(forms))
 }
@@ -135,7 +130,7 @@ func (r *Reader[K, V]) readPrefix(t core.Token[K]) (V, bool, error) {
 		return zero, false, nil
 	}
 	if r.Done() {
-		return zero, true, r.erf("dangling prefix %q (missing form)", t.Text())
+		return zero, true, r.erf(t.Loc, "dangling prefix %q (missing form)", t.Text())
 	}
 	n, err := r.ReadForm()
 	if err != nil {
@@ -150,7 +145,7 @@ func (r *Reader[K, V]) readSequence(untilValue string, untilType K) ([]V, error)
 	var res []V
 	for {
 		if r.Done() {
-			return nil, r.erf("unbalanced expression (missing %q)", untilValue)
+			return nil, r.erf(r.where(), "unbalanced expression (missing %q)", untilValue)
 		}
 		p := r.Peek()
 		if p.Type == untilType && p.Text() == untilValue {
@@ -166,11 +161,30 @@ func (r *Reader[K, V]) readSequence(untilValue string, untilType K) ([]V, error)
 	return res, nil
 }
 
+///////////////////////////
+// Private error methods //
+
+// erf returns an error located at loc and formatted with msg and args.
+func (*Reader[K, V]) erf(loc core.Loc, format string, a ...any) error {
+	return &core.Diag{Err: fmt.Errorf("shape: "+format, a...), Loc: loc}
+}
+
+// where returns the location of the last consumed token, or that of the first if no token has been
+// consumed.
+func (r *Reader[K, V]) where() core.Loc {
+	if len(r.tokens) == 0 {
+		return core.Loc{}
+	}
+
+	pos := min(max(r.pos-1, 0), len(r.tokens)-1)
+	return r.tokens[pos].Loc
+}
+
 // wrap wraps err into a reader error.
 func (r *Reader[K, V]) wrap(v V, err error) (V, bool, error) {
 	if err != nil {
 		var zero V
-		return zero, true, r.erf("%w", err)
+		return zero, true, r.erf(r.where(), "%w", err)
 	}
 	return v, true, nil
 }
