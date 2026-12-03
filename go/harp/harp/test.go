@@ -20,6 +20,9 @@ const assertPrf = ostr.Str("; => ")
 // assertErrPrf is the prefix starting a test error assertion.
 const assertErrPrf = ostr.Str("; =>err ")
 
+// assertLocErrPrf is the prefix starting a located test error assertion.
+const assertLocErrPrf = ostr.Str("; =>err@ ")
+
 ////////////////
 // testConfig //
 
@@ -76,10 +79,18 @@ func (cfg testConfig) run(files []*core.Source) error {
 //////////////
 // testCase //
 
+type errBehavior int
+
+const (
+	noErr errBehavior = iota
+	wantErr
+	wantLocErr
+)
+
 type testCase struct {
 	source   *core.Source
 	expected string
-	wantErr  bool
+	errBehavior
 }
 
 func newCase(filename string, lines []string) (testCase, error) {
@@ -94,20 +105,24 @@ func newCase(filename string, lines []string) (testCase, error) {
 
 	last := lines[len(lines)-1]
 	if expected, found := assertErrPrf.CutLeft(last); found {
-		return testCase{mksource(), expected, true}, nil
+		return testCase{mksource(), expected, wantErr}, nil
+	}
+
+	if expected, found := assertLocErrPrf.CutLeft(last); found {
+		return testCase{mksource(), expected, wantLocErr}, nil
 	}
 
 	expected, wasAssert := assertPrf.CutLeft(last)
 	if !wasAssert {
-		msg := "invalid test case, last line is not an assertion starting with %#q or %#q"
-		return testCase{}, fmt.Errorf(msg, assertPrf, assertErrPrf)
+		msg := "invalid test case, last line is not an assertion starting with %#q, %#q or %#q"
+		return testCase{}, fmt.Errorf(msg, assertPrf, assertErrPrf, assertLocErrPrf)
 	}
 
-	return testCase{mksource(), expected, false}, nil
+	return testCase{mksource(), expected, noErr}, nil
 }
 
 func parseTests(source *core.Source) ([]testCase, error) {
-	isAssert := fun.Or(assertPrf.IsPrefix, assertErrPrf.IsPrefix)
+	isAssert := fun.Or(assertPrf.IsPrefix, assertErrPrf.IsPrefix, assertLocErrPrf.IsPrefix)
 	groups := seq.SplitAfter(isAssert, strings.SplitSeq(source.Content, "\n"))
 	finalLine := func(s []string) bool { return len(s) == 1 && len(s[0]) == 0 }
 	groups = seq.Filter(fun.Not(finalLine), groups) // The final empty line must be ignored.
@@ -136,16 +151,23 @@ func (tr testResult) errMsg() string {
 	}
 	//nolint:errorlint
 	if err, isDiag := tr.err.(*core.Diag); isDiag {
-		return err.Unwrap().Error()
+		if tr.errBehavior == wantLocErr {
+			return err.Loc.Position() + " " + err.Err.Error()
+		}
+		return err.Err.Error()
 	}
 	return tr.err.Error()
 }
 
 func (tr testResult) Passed() bool {
-	if tr.wantErr {
+	switch tr.errBehavior {
+	case noErr:
+		return tr.err == nil && tr.got == tr.expected
+	case wantErr, wantLocErr:
 		return tr.errMsg() == tr.expected
+	default:
+		return false
 	}
-	return tr.err == nil && tr.got == tr.expected
 }
 
 func (tr testResult) writeSummary(summary *strings.Builder, cfg testConfig, i int) {
@@ -157,7 +179,14 @@ func (tr testResult) writeSummary(summary *strings.Builder, cfg testConfig, i in
 	}
 
 	fmt.Fprintf(summary, "test %d: FAIL\n", i+1)
-	if tr.wantErr {
+	switch tr.errBehavior {
+	case noErr:
+		if tr.err != nil {
+			fmt.Fprintf(summary, "  error: %s\n", tr.errMsg())
+			return
+		}
+		fmt.Fprintf(summary, "  expected: %s\n  got:      %s\n", tr.expected, tr.got)
+	case wantErr, wantLocErr:
 		if tr.err == nil {
 			msg := "  expected error: %s\n  got:            %s\n"
 			fmt.Fprintf(summary, msg, tr.expected, tr.got)
@@ -165,14 +194,9 @@ func (tr testResult) writeSummary(summary *strings.Builder, cfg testConfig, i in
 		}
 		msg := "  expected error: %s\n  got      error: %s\n"
 		fmt.Fprintf(summary, msg, tr.expected, tr.errMsg())
-		return
+	default:
+		fmt.Fprintf(summary, "UNKNOWN error behavior %d (implementation error)", tr.errBehavior)
 	}
-
-	if tr.err != nil {
-		fmt.Fprintf(summary, "  error: %s\n", tr.errMsg())
-		return
-	}
-	fmt.Fprintf(summary, "  expected: %s\n  got:      %s\n", tr.expected, tr.got)
 }
 
 type testResults struct {

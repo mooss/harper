@@ -4,7 +4,7 @@
 ;; Invalid token start ;;
 
 #
-; =>err syntax: invalid token start at `#`
+; =>err@ 6:1 syntax: invalid token start at `#`
 
 #oops
 ; =>err syntax: invalid token start at `#`
