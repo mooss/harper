@@ -103,27 +103,28 @@ func newCase(filename string, lines []string, line int) (testCase, error) {
 	mksource := func() *core.Source {
 		return core.NewSource(filename, strings.Join(lines[:len(lines)-1], "\n"))
 	}
-
 	last := lines[len(lines)-1]
-	if expected, found := assertErrPrf.CutLeft(last); found {
-		return testCase{mksource(), expected, wantErr, line}, nil
+
+	type match struct {
+		prf ostr.Str
+		errBehavior
+	}
+	for _, m := range []match{
+		{assertErrPrf, wantErr},
+		{assertLocErrPrf, wantLocErr},
+		{assertPrf, noErr},
+	} {
+		if expected, found := m.prf.CutLeft(last); found {
+			return testCase{mksource(), expected, m.errBehavior, line}, nil
+		}
 	}
 
-	if expected, found := assertLocErrPrf.CutLeft(last); found {
-		return testCase{mksource(), expected, wantLocErr, line}, nil
-	}
-
-	expected, wasAssert := assertPrf.CutLeft(last)
-	if !wasAssert {
-		msg := "invalid test case, last line is not an assertion starting with %#q, %#q or %#q"
-		return testCase{}, fmt.Errorf(msg, assertPrf, assertErrPrf, assertLocErrPrf)
-	}
-
-	return testCase{mksource(), expected, noErr, line}, nil
+	msg := "line %d: invalid test case, last line is not an assertion starting with %q, %q or %q"
+	return testCase{}, fmt.Errorf(msg, line, assertPrf, assertErrPrf, assertLocErrPrf)
 }
 
 func parseTests(source *core.Source) ([]testCase, error) {
-	isAssert := fun.Or(assertPrf.IsPrefix, assertErrPrf.IsPrefix, assertLocErrPrf.IsPrefix)
+	isAssert := ostr.Str("; =>").IsPrefix
 	groups := seq.SplitAfter(isAssert, strings.SplitSeq(source.Content, "\n"))
 	finalLine := func(s []string) bool { return len(s) == 1 && len(s[0]) == 0 }
 	groups = seq.Filter(fun.Not(finalLine), groups) // The final empty line must be ignored.
