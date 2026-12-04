@@ -63,6 +63,11 @@ def collect_header(cmd, dirty, repo=".", commit=None):
     return header
 
 
+def warm_go_mod_cache(cwd=None):
+    # Download modules upfront so `go: downloading ...` progress does not appear in the benchmarks.
+    subprocess.check_call(["go", "mod", "download"], cwd=cwd)
+
+
 def run_and_tee(cmd, output_path, cwd=None, header_lines=()):
     with output_path.open("w") as output:
         for line in header_lines:
@@ -70,7 +75,6 @@ def run_and_tee(cmd, output_path, cwd=None, header_lines=()):
         process = subprocess.Popen(
             cmd,
             stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
             text=True,
             bufsize=1,
             cwd=cwd,
@@ -119,6 +123,7 @@ def main():
             commit = git_commit_info(worktree)
             benchmark = benchmark_dir / f"{number:02d}-{commit['sha'][:12]}.bench"
             header = collect_header(cmd, dirty=False, repo=worktree, commit=commit)
+            warm_go_mod_cache(cwd=worktree + "/go")
             run_and_tee(cmd, benchmark, cwd=worktree + "/go", header_lines=header)
         finally:
             subprocess.check_call(["git", "worktree", "remove", "--force", worktree])
@@ -128,6 +133,7 @@ def main():
         commit = git_commit_info()
         benchmark = benchmark_dir / f"{number:02d}-{commit['sha'][:12]}.bench"
         header = collect_header(cmd, dirty, commit=commit)
+        warm_go_mod_cache(cwd="go" if Path("go").is_dir() else None)
         run_and_tee(cmd, benchmark, header_lines=header)
 
     print(f"Saved benchmark to {benchmark}")
