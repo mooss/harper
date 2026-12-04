@@ -94,6 +94,8 @@ def main():
     )
     parser.add_argument("folder", help="package folder to benchmark, for example lex")
     parser.add_argument("--commit", help="commit hash (long or short) to benchmark on")
+    parser.add_argument("--benchtime", default="1s", help="benchtime passed to go test")
+    parser.add_argument("--count", type=int, default=10, help="count passed to go test")
     args = parser.parse_args()
 
     folder = Path(args.folder)
@@ -113,7 +115,7 @@ def main():
     number = previous[0] + 1 if previous else 1
 
     package = f"./{folder.as_posix()}"
-    cmd = ["go", "test", "-bench=.", "-benchmem", "-benchtime=1s", "-count=10", "-run=NONE", package]
+    cmd = ["go", "test", "-bench=.", "-benchmem", f"-benchtime={args.benchtime}", f"-count={args.count}", "-run=NONE", package]
 
     if args.commit:
         worktree = tempfile.mkdtemp(prefix="bench-")
