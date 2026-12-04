@@ -10,11 +10,15 @@ import (
 
 // Reader constructs Lisp values from tokens.
 type Reader[K comparable, V any] struct {
+	// tokens is the full input token slice.
 	tokens []core.Token[K]
-	pos    int
-	spec   *Spec[K, V]
+	// pos is the index of the next token to read.
+	pos int
+	// spec holds the compiled lookup tables driving the read methods.
+	spec *Spec[K, V]
 }
 
+// NewReader returns a reader that consumes tokens according to the compiled spec.
 func (s *Spec[K, V]) NewReader(tokens []core.Token[K]) *Reader[K, V] {
 	return &Reader[K, V]{tokens: tokens, pos: 0, spec: s}
 }
@@ -45,6 +49,7 @@ func (r *Reader[K, V]) Peek() core.Token[K] {
 	return r.tokens[r.pos]
 }
 
+// slc builds a slice from its arguments.
 func slc[T any](args ...T) []T { return args }
 
 // ReadAll consumes all the input tokens and returns the constructed forms.
@@ -86,6 +91,7 @@ func (r *Reader[K, V]) Rest() []core.Token[K] {
 ////////////////////////////////////
 // Private read and build methods //
 
+// buildAtom converts a token into a value using the atom function registered for its kind.
 func (r *Reader[K, V]) buildAtom(t core.Token[K]) (V, error) {
 	var zero V
 	if atom, ok := r.spec.atoms[t.Type]; ok {
@@ -98,6 +104,7 @@ func (r *Reader[K, V]) buildAtom(t core.Token[K]) (V, error) {
 	return zero, r.erf(t.Loc, "unexpected token %q", t.Text())
 }
 
+// readAtom constructs an atomic value from t, rejecting stray delimiters and sigils.
 func (r *Reader[K, V]) readAtom(t core.Token[K]) (V, error) {
 	var zero V
 
@@ -133,6 +140,7 @@ func (r *Reader[K, V]) readCompound(t core.Token[K]) (V, bool, error) {
 	return r.wrap(open.build(forms))
 }
 
+// readPrefix applies the transform registered for the sigil in t to the form that follows it.
 func (r *Reader[K, V]) readPrefix(t core.Token[K]) (V, bool, error) {
 	var zero V
 	expand, ok := r.spec.prefixes[token[K]{t.Type, t.Text()}]

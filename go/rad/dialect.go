@@ -7,51 +7,85 @@ import (
 	"github.com/mooss/harper/go/core"
 )
 
+// ruleOp discriminates the kind of a grammar rule (atom, sequence, table, or prefix).
 type ruleOp int
 
+// Rule operations supported by a dialect.
 const (
+	// opAtom converts a single token into a value with an atom function.
 	opAtom ruleOp = iota
+	// opSequence collects a variable-length run of forms between delimiters.
 	opSequence
+	// opTable collects a delimited run of forms whose count is a multiple of the arity.
 	opTable
+	// opPrefix applies a transform to the single form following a sigil.
 	opPrefix
 )
 
+// Rule is a single grammar rule declared by a dialect; only the fields relevant to its op are used.
 type Rule[K comparable, V any] struct {
-	op     ruleOp
-	kind   K
-	open   string
-	close  string
-	sigil  string
-	arity  int
+	// op selects which of the other fields are meaningful for this rule.
+	op ruleOp
+	// kind is the token type the rule matches or produces.
+	kind K
+	// open is the opening delimiter for sequence and table rules.
+	open string
+	// close is the closing delimiter for sequence and table rules.
+	close string
+	// sigil is the prefix marker for prefix rules.
+	sigil string
+	// arity is the fixed form-count divisor for table rules.
+	arity int
+	// atomFn converts an atom token into a value for atom rules.
 	atomFn func(core.Token[K]) (V, error)
-	build  func([]V) (V, error)
+	// build assembles the collected forms into a value for sequence and table rules.
+	build func([]V) (V, error)
+	// expand transforms the operand form for prefix rules.
 	expand func(V) (V, error)
 }
 
+// Dialect is an ordered set of rules describing a language grammar.
 type Dialect[K comparable, V any] struct {
+	// Rules is the ordered grammar definition of the dialect.
 	Rules []Rule[K, V]
 }
 
+// openSpec holds the compiled data of a sequence or table rule, keyed by its opening delimiter.
 type openSpec[K comparable, V any] struct {
-	close   string
-	kind    K
+	// close is the closing delimiter expected after the opening one.
+	close string
+	// kind is the kind reported for the rule (used to match closing tokens).
+	kind K
+	// isTable distinguishes fixed-arity table rules from variable sequences.
 	isTable bool
-	arity   int
-	build   func([]V) (V, error)
+	// arity is the required form-count divisor when isTable is true.
+	arity int
+	// build assembles the collected forms into a value.
+	build func([]V) (V, error)
 }
 
+// token is the lookup key for open delimiters and prefix sigils.
 type token[Kind comparable] struct {
-	kind  Kind
+	// kind is the expected token type.
+	kind Kind
+	// value is the expected token text (delimiter or sigil).
 	value string
 }
 
+// Spec is a compiled dialect: lookup tables mapping tokens to the parse and build actions of the rules.
 type Spec[K comparable, V any] struct {
-	atoms       map[K]func(core.Token[K]) (V, error)
-	opens       map[token[K]]openSpec[K, V]
-	prefixes    map[token[K]]func(V) (V, error)
-	delimKinds  map[K]bool
+	// atoms maps atom kinds to their token-to-value conversion functions.
+	atoms map[K]func(core.Token[K]) (V, error)
+	// opens maps (kind, opening delimiter) tokens to their compiled specs.
+	opens map[token[K]]openSpec[K, V]
+	// prefixes maps (kind, sigil) tokens to their operand transforms.
+	prefixes map[token[K]]func(V) (V, error)
+	// delimKinds reports kinds that act as delimiters.
+	delimKinds map[K]bool
+	// prefixKinds reports kinds that act as sigils.
 	prefixKinds map[K]bool
-	closes      map[string]bool
+	// closes reports closing delimiter texts.
+	closes map[string]bool
 }
 
 // Atom defines an atomic value rule for kind using fn to convert a token.
