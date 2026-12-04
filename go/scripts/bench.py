@@ -99,10 +99,13 @@ def main():
     args = parser.parse_args()
 
     folder = Path(args.folder)
-    if not folder.is_dir():
+    if folder.is_file():
+        benchmark_dir = Path("benchmarks") / folder.parent.name / folder.stem
+    elif folder.is_dir():
+        benchmark_dir = Path("benchmarks") / folder.name
+    else:
         parser.error(f"folder does not exist: {args.folder}")
 
-    benchmark_dir = Path("benchmarks") / folder.name
     benchmark_dir.mkdir(parents=True, exist_ok=True)
 
     existing = []
@@ -114,8 +117,16 @@ def main():
     previous = max(existing, default=None, key=lambda item: item[0])
     number = previous[0] + 1 if previous else 1
 
-    package = f"./{folder.as_posix()}"
-    cmd = ["go", "test", "-bench=.", "-benchmem", f"-benchtime={args.benchtime}", f"-count={args.count}", "-run=NONE", package]
+    if folder.is_file():
+        # A single test file cannot be passed to `go test` on its own, because it would be compiled
+        # without the rest of its package, hence building a pattern of benchmarks to run.
+        package = f"./{folder.parent.as_posix()}"
+        names = re.findall(r"^func (Benchmark\w+)\(", folder.read_text(), re.MULTILINE)
+        bench = "^(" + "|".join(names) + ")$" if names else "."
+    else:
+        package = f"./{folder.as_posix()}"
+        bench = "."
+    cmd = ["go", "test", f"-bench={bench}", "-benchmem", f"-benchtime={args.benchtime}", f"-count={args.count}", "-run=NONE", package]
 
     if args.commit:
         worktree = tempfile.mkdtemp(prefix="bench-")
