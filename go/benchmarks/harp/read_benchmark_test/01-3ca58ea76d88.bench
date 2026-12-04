@@ -1,0 +1,131 @@
+# date: 2026-12-04T12:22:44.853171+00:00
+# go version: go version go1.27.4 linux/amd64
+# GOOS/GOARCH: linux/amd64
+# CPU: AMD Custom APU 0405
+# NumCPU: 8
+# GOMAXPROCS: 
+# GOGC: 
+# CGO_ENABLED: 0
+# worktree: clean
+# cmd: go test -bench=^(BenchmarkReaderSynthetic|BenchmarkReaderHandcrafted|BenchmarkReaderNested)$ -benchmem -benchtime=1s -count=10 -run=NONE ./harp
+# commit: 3ca58ea76d88fac9b8588edbda69a67a5ff349f1
+# commit-date: 2026-12-04T13:21:53+01:00
+# commit-subject: Implement reader benchmark
+# branch: (detached)
+
+goos: linux
+goarch: amd64
+pkg: github.com/mooss/harper/go/harp
+cpu: AMD Custom APU 0405
+BenchmarkReaderSynthetic/small-shallow-8         	   25594	     46843 ns/op	   9.59 MB/s	   14312 B/op	     164 allocs/op
+BenchmarkReaderSynthetic/small-shallow-8         	   25531	     46871 ns/op	   9.58 MB/s	   14312 B/op	     164 allocs/op
+BenchmarkReaderSynthetic/small-shallow-8         	   31075	     33569 ns/op	  13.38 MB/s	   14312 B/op	     164 allocs/op
+BenchmarkReaderSynthetic/small-shallow-8         	   35523	     33665 ns/op	  13.34 MB/s	   14312 B/op	     164 allocs/op
+BenchmarkReaderSynthetic/small-shallow-8         	   35628	     33610 ns/op	  13.36 MB/s	   14312 B/op	     164 allocs/op
+BenchmarkReaderSynthetic/small-shallow-8         	   35847	     33593 ns/op	  13.37 MB/s	   14312 B/op	     164 allocs/op
+BenchmarkReaderSynthetic/small-shallow-8         	   35599	     33795 ns/op	  13.29 MB/s	   14312 B/op	     164 allocs/op
+BenchmarkReaderSynthetic/small-shallow-8         	   35737	     33677 ns/op	  13.33 MB/s	   14312 B/op	     164 allocs/op
+BenchmarkReaderSynthetic/small-shallow-8         	   35241	     33732 ns/op	  13.31 MB/s	   14312 B/op	     164 allocs/op
+BenchmarkReaderSynthetic/small-shallow-8         	   35563	     33683 ns/op	  13.33 MB/s	   14312 B/op	     164 allocs/op
+BenchmarkReaderSynthetic/medium-shallow-8        	     302	   3925892 ns/op	  11.38 MB/s	 2443518 B/op	   15640 allocs/op
+BenchmarkReaderSynthetic/medium-shallow-8        	     302	   3933971 ns/op	  11.35 MB/s	 2443499 B/op	   15640 allocs/op
+BenchmarkReaderSynthetic/medium-shallow-8        	     306	   3955468 ns/op	  11.29 MB/s	 2443502 B/op	   15640 allocs/op
+BenchmarkReaderSynthetic/medium-shallow-8        	     304	   3928426 ns/op	  11.37 MB/s	 2443502 B/op	   15640 allocs/op
+BenchmarkReaderSynthetic/medium-shallow-8        	     303	   3942446 ns/op	  11.33 MB/s	 2443500 B/op	   15640 allocs/op
+BenchmarkReaderSynthetic/medium-shallow-8        	     307	   3988343 ns/op	  11.20 MB/s	 2443500 B/op	   15640 allocs/op
+BenchmarkReaderSynthetic/medium-shallow-8        	     304	   3955145 ns/op	  11.29 MB/s	 2443499 B/op	   15640 allocs/op
+BenchmarkReaderSynthetic/medium-shallow-8        	     300	   3976065 ns/op	  11.23 MB/s	 2443500 B/op	   15640 allocs/op
+BenchmarkReaderSynthetic/medium-shallow-8        	     304	   3983030 ns/op	  11.21 MB/s	 2443502 B/op	   15640 allocs/op
+BenchmarkReaderSynthetic/medium-shallow-8        	     304	   3954993 ns/op	  11.29 MB/s	 2443499 B/op	   15640 allocs/op
+BenchmarkReaderSynthetic/medium-deep-8           	      26	  45337663 ns/op	   9.83 MB/s	27519110 B/op	  163913 allocs/op
+BenchmarkReaderSynthetic/medium-deep-8           	      25	  45556364 ns/op	   9.78 MB/s	27519111 B/op	  163913 allocs/op
+BenchmarkReaderSynthetic/medium-deep-8           	      25	  45649623 ns/op	   9.76 MB/s	27519109 B/op	  163913 allocs/op
+BenchmarkReaderSynthetic/medium-deep-8           	      25	  45863763 ns/op	   9.72 MB/s	27519114 B/op	  163913 allocs/op
+BenchmarkReaderSynthetic/medium-deep-8           	      25	  45949033 ns/op	   9.70 MB/s	27519107 B/op	  163913 allocs/op
+BenchmarkReaderSynthetic/medium-deep-8           	      25	  45655107 ns/op	   9.76 MB/s	27519105 B/op	  163913 allocs/op
+BenchmarkReaderSynthetic/medium-deep-8           	      25	  45733677 ns/op	   9.74 MB/s	27519108 B/op	  163913 allocs/op
+BenchmarkReaderSynthetic/medium-deep-8           	      24	  45684065 ns/op	   9.75 MB/s	27519108 B/op	  163913 allocs/op
+BenchmarkReaderSynthetic/medium-deep-8           	      24	  45842115 ns/op	   9.72 MB/s	27519118 B/op	  163913 allocs/op
+BenchmarkReaderSynthetic/medium-deep-8           	      25	  45517138 ns/op	   9.79 MB/s	27519109 B/op	  163913 allocs/op
+BenchmarkReaderSynthetic/large-shallow-8         	       3	 380024261 ns/op	  11.78 MB/s	271416882 B/op	 1550287 allocs/op
+BenchmarkReaderSynthetic/large-shallow-8         	       3	 387354408 ns/op	  11.56 MB/s	271416845 B/op	 1550287 allocs/op
+BenchmarkReaderSynthetic/large-shallow-8         	       3	 389293916 ns/op	  11.50 MB/s	271416882 B/op	 1550287 allocs/op
+BenchmarkReaderSynthetic/large-shallow-8         	       3	 377765431 ns/op	  11.85 MB/s	271416840 B/op	 1550287 allocs/op
+BenchmarkReaderSynthetic/large-shallow-8         	       3	 386413519 ns/op	  11.59 MB/s	271416850 B/op	 1550287 allocs/op
+BenchmarkReaderSynthetic/large-shallow-8         	       3	 379403686 ns/op	  11.80 MB/s	271416845 B/op	 1550287 allocs/op
+BenchmarkReaderSynthetic/large-shallow-8         	       3	 380855793 ns/op	  11.76 MB/s	271416845 B/op	 1550287 allocs/op
+BenchmarkReaderSynthetic/large-shallow-8         	       3	 377908157 ns/op	  11.85 MB/s	271416845 B/op	 1550287 allocs/op
+BenchmarkReaderSynthetic/large-shallow-8         	       3	 379925829 ns/op	  11.79 MB/s	271416850 B/op	 1550287 allocs/op
+BenchmarkReaderSynthetic/large-shallow-8         	       3	 377912830 ns/op	  11.85 MB/s	271416845 B/op	 1550287 allocs/op
+BenchmarkReaderSynthetic/large-deep-8            	       1	4285722176 ns/op	  11.41 MB/s	3093716352 B/op	18007790 allocs/op
+BenchmarkReaderSynthetic/large-deep-8            	       1	4335611003 ns/op	  11.28 MB/s	3093716352 B/op	18007790 allocs/op
+BenchmarkReaderSynthetic/large-deep-8            	       1	4267761609 ns/op	  11.46 MB/s	3093716336 B/op	18007790 allocs/op
+BenchmarkReaderSynthetic/large-deep-8            	       1	4322743973 ns/op	  11.31 MB/s	3093716336 B/op	18007790 allocs/op
+BenchmarkReaderSynthetic/large-deep-8            	       1	4285896686 ns/op	  11.41 MB/s	3093716336 B/op	18007790 allocs/op
+BenchmarkReaderSynthetic/large-deep-8            	       1	4298945743 ns/op	  11.38 MB/s	3093716352 B/op	18007790 allocs/op
+BenchmarkReaderSynthetic/large-deep-8            	       1	4247556963 ns/op	  11.51 MB/s	3093716368 B/op	18007790 allocs/op
+BenchmarkReaderSynthetic/large-deep-8            	       1	4291064896 ns/op	  11.40 MB/s	3093716336 B/op	18007790 allocs/op
+BenchmarkReaderSynthetic/large-deep-8            	       1	4159066137 ns/op	  11.76 MB/s	3093716320 B/op	18007790 allocs/op
+BenchmarkReaderSynthetic/large-deep-8            	       1	4178953627 ns/op	  11.70 MB/s	3093716336 B/op	18007790 allocs/op
+BenchmarkReaderHandcrafted/single-8              	   42892	     28557 ns/op	   9.49 MB/s	   12560 B/op	     111 allocs/op
+BenchmarkReaderHandcrafted/single-8              	   41818	     28652 ns/op	   9.46 MB/s	   12560 B/op	     111 allocs/op
+BenchmarkReaderHandcrafted/single-8              	   42076	     28354 ns/op	   9.56 MB/s	   12560 B/op	     111 allocs/op
+BenchmarkReaderHandcrafted/single-8              	   41881	     28425 ns/op	   9.53 MB/s	   12560 B/op	     111 allocs/op
+BenchmarkReaderHandcrafted/single-8              	   41946	     28437 ns/op	   9.53 MB/s	   12560 B/op	     111 allocs/op
+BenchmarkReaderHandcrafted/single-8              	   41206	     28477 ns/op	   9.52 MB/s	   12560 B/op	     111 allocs/op
+BenchmarkReaderHandcrafted/single-8              	   42264	     28610 ns/op	   9.47 MB/s	   12560 B/op	     111 allocs/op
+BenchmarkReaderHandcrafted/single-8              	   41738	     28559 ns/op	   9.49 MB/s	   12560 B/op	     111 allocs/op
+BenchmarkReaderHandcrafted/single-8              	   42591	     28691 ns/op	   9.45 MB/s	   12560 B/op	     111 allocs/op
+BenchmarkReaderHandcrafted/single-8              	   42091	     28642 ns/op	   9.46 MB/s	   12560 B/op	     111 allocs/op
+BenchmarkReaderHandcrafted/x100-8                	     406	   2924110 ns/op	   9.27 MB/s	 1783556 B/op	    9731 allocs/op
+BenchmarkReaderHandcrafted/x100-8                	     412	   2930898 ns/op	   9.25 MB/s	 1783556 B/op	    9731 allocs/op
+BenchmarkReaderHandcrafted/x100-8                	     404	   2940167 ns/op	   9.22 MB/s	 1783556 B/op	    9731 allocs/op
+BenchmarkReaderHandcrafted/x100-8                	     406	   2930794 ns/op	   9.25 MB/s	 1783557 B/op	    9731 allocs/op
+BenchmarkReaderHandcrafted/x100-8                	     410	   2906907 ns/op	   9.32 MB/s	 1783556 B/op	    9731 allocs/op
+BenchmarkReaderHandcrafted/x100-8                	     408	   2928527 ns/op	   9.25 MB/s	 1783556 B/op	    9731 allocs/op
+BenchmarkReaderHandcrafted/x100-8                	     411	   2928476 ns/op	   9.25 MB/s	 1783555 B/op	    9731 allocs/op
+BenchmarkReaderHandcrafted/x100-8                	     410	   2954931 ns/op	   9.17 MB/s	 1783555 B/op	    9731 allocs/op
+BenchmarkReaderHandcrafted/x100-8                	     408	   2921094 ns/op	   9.28 MB/s	 1783555 B/op	    9731 allocs/op
+BenchmarkReaderHandcrafted/x100-8                	     411	   2951313 ns/op	   9.18 MB/s	 1783555 B/op	    9731 allocs/op
+BenchmarkReaderHandcrafted/x10000-8              	       4	 292217366 ns/op	   9.27 MB/s	206117828 B/op	  970066 allocs/op
+BenchmarkReaderHandcrafted/x10000-8              	       4	 294481385 ns/op	   9.20 MB/s	206117832 B/op	  970066 allocs/op
+BenchmarkReaderHandcrafted/x10000-8              	       4	 289718258 ns/op	   9.35 MB/s	206117836 B/op	  970066 allocs/op
+BenchmarkReaderHandcrafted/x10000-8              	       4	 288452665 ns/op	   9.39 MB/s	206117820 B/op	  970066 allocs/op
+BenchmarkReaderHandcrafted/x10000-8              	       4	 293982705 ns/op	   9.22 MB/s	206117844 B/op	  970066 allocs/op
+BenchmarkReaderHandcrafted/x10000-8              	       4	 293166348 ns/op	   9.24 MB/s	206117836 B/op	  970066 allocs/op
+BenchmarkReaderHandcrafted/x10000-8              	       4	 295375344 ns/op	   9.17 MB/s	206117832 B/op	  970066 allocs/op
+BenchmarkReaderHandcrafted/x10000-8              	       4	 286003572 ns/op	   9.48 MB/s	206117852 B/op	  970066 allocs/op
+BenchmarkReaderHandcrafted/x10000-8              	       4	 290788797 ns/op	   9.32 MB/s	206117824 B/op	  970066 allocs/op
+BenchmarkReaderHandcrafted/x10000-8              	       4	 294154290 ns/op	   9.21 MB/s	206117816 B/op	  970066 allocs/op
+BenchmarkReaderNested/10-8                       	  303520	      3937 ns/op	   6.10 MB/s	    2648 B/op	      30 allocs/op
+BenchmarkReaderNested/10-8                       	  289633	      3896 ns/op	   6.16 MB/s	    2648 B/op	      30 allocs/op
+BenchmarkReaderNested/10-8                       	  299452	      3924 ns/op	   6.12 MB/s	    2648 B/op	      30 allocs/op
+BenchmarkReaderNested/10-8                       	  303255	      3915 ns/op	   6.13 MB/s	    2648 B/op	      30 allocs/op
+BenchmarkReaderNested/10-8                       	  284114	      3922 ns/op	   6.12 MB/s	    2648 B/op	      30 allocs/op
+BenchmarkReaderNested/10-8                       	  305299	      3926 ns/op	   6.11 MB/s	    2648 B/op	      30 allocs/op
+BenchmarkReaderNested/10-8                       	  307263	      3913 ns/op	   6.13 MB/s	    2648 B/op	      30 allocs/op
+BenchmarkReaderNested/10-8                       	  311485	      3886 ns/op	   6.18 MB/s	    2648 B/op	      30 allocs/op
+BenchmarkReaderNested/10-8                       	  295801	      3907 ns/op	   6.14 MB/s	    2648 B/op	      30 allocs/op
+BenchmarkReaderNested/10-8                       	  305833	      3905 ns/op	   6.15 MB/s	    2648 B/op	      30 allocs/op
+BenchmarkReaderNested/100-8                      	   36318	     32560 ns/op	   6.27 MB/s	   23144 B/op	     213 allocs/op
+BenchmarkReaderNested/100-8                      	   37353	     32641 ns/op	   6.25 MB/s	   23144 B/op	     213 allocs/op
+BenchmarkReaderNested/100-8                      	   36639	     32723 ns/op	   6.23 MB/s	   23144 B/op	     213 allocs/op
+BenchmarkReaderNested/100-8                      	   36277	     32517 ns/op	   6.27 MB/s	   23144 B/op	     213 allocs/op
+BenchmarkReaderNested/100-8                      	   36452	     32154 ns/op	   6.34 MB/s	   23144 B/op	     213 allocs/op
+BenchmarkReaderNested/100-8                      	   36626	     32445 ns/op	   6.29 MB/s	   23144 B/op	     213 allocs/op
+BenchmarkReaderNested/100-8                      	   37132	     32380 ns/op	   6.30 MB/s	   23144 B/op	     213 allocs/op
+BenchmarkReaderNested/100-8                      	   36885	     32445 ns/op	   6.29 MB/s	   23144 B/op	     213 allocs/op
+BenchmarkReaderNested/100-8                      	   37592	     32167 ns/op	   6.34 MB/s	   23144 B/op	     213 allocs/op
+BenchmarkReaderNested/100-8                      	   36990	     32361 ns/op	   6.30 MB/s	   23144 B/op	     213 allocs/op
+BenchmarkReaderNested/1000-8                     	    3444	    343083 ns/op	   5.84 MB/s	  233224 B/op	    2017 allocs/op
+BenchmarkReaderNested/1000-8                     	    3282	    342702 ns/op	   5.85 MB/s	  233224 B/op	    2017 allocs/op
+BenchmarkReaderNested/1000-8                     	    3388	    336825 ns/op	   5.95 MB/s	  233224 B/op	    2017 allocs/op
+BenchmarkReaderNested/1000-8                     	    3379	    338905 ns/op	   5.91 MB/s	  233224 B/op	    2017 allocs/op
+BenchmarkReaderNested/1000-8                     	    3499	    337609 ns/op	   5.94 MB/s	  233224 B/op	    2017 allocs/op
+BenchmarkReaderNested/1000-8                     	    3469	    341804 ns/op	   5.86 MB/s	  233224 B/op	    2017 allocs/op
+BenchmarkReaderNested/1000-8                     	    3489	    338079 ns/op	   5.93 MB/s	  233224 B/op	    2017 allocs/op
+BenchmarkReaderNested/1000-8                     	    3724	    337355 ns/op	   5.94 MB/s	  233224 B/op	    2017 allocs/op
+BenchmarkReaderNested/1000-8                     	    3510	    344412 ns/op	   5.82 MB/s	  233224 B/op	    2017 allocs/op
+BenchmarkReaderNested/1000-8                     	    3483	    338113 ns/op	   5.93 MB/s	  233224 B/op	    2017 allocs/op
+PASS
+ok  	github.com/mooss/harper/go/harp	220.075s
