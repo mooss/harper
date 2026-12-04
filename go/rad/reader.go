@@ -1,46 +1,44 @@
+//nolint:errorlint
 package rad
 
 import (
 	"fmt"
-	"io"
 
-	"github.com/mooss/bagend/go/fun/eager/lie"
 	"github.com/mooss/harper/go/core"
 )
 
-// Reader constructs Lisp values from tokens.
+// Reader constructs values from tokens while retaining the full input and a non-destructive cursor.
 type Reader[K comparable, V any] struct {
 	// tokens is the full input token slice.
 	tokens []core.Token[K]
 	// pos is the index of the next token to read.
 	pos int
-	// spec holds the compiled lookup tables driving the read methods.
-	spec *Spec[K, V]
+	// table holds the compiled readtable driving the read methods.
+	table *ReadTable[K, V]
+	// scratch accumulates the forms of the sequence currently being read.
+	scratch []V
 }
 
-// NewReader returns a reader that consumes tokens according to the compiled spec.
-func (s *Spec[K, V]) NewReader(tokens []core.Token[K]) *Reader[K, V] {
-	return &Reader[K, V]{tokens: tokens, pos: 0, spec: s}
-}
+///////////////////////
+// Iteration methods //
 
-//////////////////////
-// Public interface //
-
-// Done returns true when all the input has been read.
+// Done reports whether all input tokens have been consumed.
 func (r *Reader[K, V]) Done() bool {
 	return r.pos >= len(r.tokens)
 }
 
-// Next returns the next token (zero when exhausted) and advances the input.
+// Next returns and consumes the next token, or a zero token at end of input.
 func (r *Reader[K, V]) Next() core.Token[K] {
-	t := r.Peek()
-	if r.pos < len(r.tokens) {
-		r.pos++
+	if r.Done() {
+		var zero core.Token[K]
+		return zero
 	}
-	return t
+	tok := r.tokens[r.pos]
+	r.pos++
+	return tok
 }
 
-// Peek returns the next token (zero when exhausted) without advancing the input.
+// Peek returns the next token without advancing the cursor.
 func (r *Reader[K, V]) Peek() core.Token[K] {
 	if r.Done() {
 		var zero core.Token[K]
@@ -49,160 +47,126 @@ func (r *Reader[K, V]) Peek() core.Token[K] {
 	return r.tokens[r.pos]
 }
 
-// slc builds a slice from its arguments.
-func slc[T any](args ...T) []T { return args }
-
-// ReadAll consumes all the input tokens and returns the constructed forms.
-func (r *Reader[K, V]) ReadAll() ([]V, error) {
-	res, err := lie.Harvest(r.ReadForm)
-	if err == io.EOF { //nolint:errorlint
-		return res, nil
-	}
-	return nil, err
-}
-
-// ReadForm constructs the next type from the input tokens, after ensuring that there are tokens
-// left to read.
-// Returns io.EOF when there are no more tokens left to read.
-func (r *Reader[K, V]) ReadForm() (V, error) {
-	var zero V
-	if r.Done() {
-		return zero, io.EOF
-	}
-	t := r.Next()
-	for _, fn := range slc(r.readPrefix, r.readCompound) {
-		if v, handled, err := fn(t); err != nil {
-			return zero, err
-		} else if handled {
-			return v, nil
-		}
-	}
-	return r.readAtom(t)
-}
-
-// Rest returns all the tokens that are yet to be read.
+// Rest returns the unconsumed input tokens.
 func (r *Reader[K, V]) Rest() []core.Token[K] {
-	if r.pos >= len(r.tokens) {
+	if r.Done() {
 		return nil
 	}
 	return r.tokens[r.pos:]
 }
 
-////////////////////////////////////
-// Private read and build methods //
+///////////////////
+// Error methods //
 
-// buildAtom converts a token into a value using the atom function registered for its kind.
-func (r *Reader[K, V]) buildAtom(t core.Token[K]) (V, error) {
-	var zero V
-	if atom, ok := r.spec.atoms[t.Type]; ok {
-		v, err := atom(t)
-		if err != nil {
-			return zero, r.erf(t.Loc, "%w", err)
-		}
-		return v, nil
-	}
-	return zero, r.erf(t.Loc, "unexpected token %q", t.Text())
+// ErrAt formats a shape diagnostic at loc.
+func (*Reader[K, V]) ErrAt(loc core.Loc, format string, args ...any) *core.Diag {
+	return &core.Diag{Err: fmt.Errorf("shape: "+format, args...), Loc: loc}
 }
 
-// readAtom constructs an atomic value from t, rejecting stray delimiters and sigils.
-func (r *Reader[K, V]) readAtom(t core.Token[K]) (V, error) {
-	var zero V
-
-	if r.spec.delimKinds[t.Type] {
-		if r.spec.closes[t.Text()] {
-			return zero, r.erf(t.Loc, "unexpected closing %q", t.Text())
-		}
-		return zero, r.erf(t.Loc, "unexpected delimiter %q", t.Text())
-	}
-
-	if r.spec.prefixKinds[t.Type] {
-		return zero, r.erf(t.Loc, "unexpected sigil %q", t.Text())
-	}
-
-	return r.buildAtom(t)
-}
-
-// readCompound dispatches a read delimiter to the appropriate read* method.
-func (r *Reader[K, V]) readCompound(t core.Token[K]) (V, bool, error) {
-	var zero V
-	open, ok := r.spec.opens[token[K]{t.Type, t.Text()}]
-	if !ok {
-		return zero, false, nil
-	}
-	forms, err := r.readSequence(open.close, open.kind)
-	if err != nil {
-		return zero, true, err
-	}
-	if open.isTable && len(forms)%open.arity != 0 {
-		msg := "incomplete table literal %q: expected multiple of %d forms"
-		return zero, true, r.erf(r.where(), msg, open.close, open.arity)
-	}
-	return r.wrap(open.build(forms))
-}
-
-// readPrefix applies the transform registered for the sigil in t to the form that follows it.
-func (r *Reader[K, V]) readPrefix(t core.Token[K]) (V, bool, error) {
-	var zero V
-	expand, ok := r.spec.prefixes[token[K]{t.Type, t.Text()}]
-	if !ok {
-		return zero, false, nil
-	}
-	if r.Done() {
-		return zero, true, r.erf(t.Loc, "dangling prefix %q (missing form)", t.Text())
-	}
-	n, err := r.ReadForm()
-	if err != nil {
-		return zero, true, err
-	}
-	return r.wrap(expand(n))
-}
-
-// readSequence constructs a sequence type from the remaining input tokens (assumes that the opening
-// delimiter has already been consumed).
-func (r *Reader[K, V]) readSequence(untilValue string, untilType K) ([]V, error) {
-	var res []V
-	for {
-		if r.Done() {
-			return nil, r.erf(r.where(), "unbalanced expression (missing %q)", untilValue)
-		}
-		p := r.Peek()
-		if p.Type == untilType && p.Text() == untilValue {
-			r.Next()
-			break
-		}
-		f, err := r.ReadForm()
-		if err != nil {
-			return nil, err
-		}
-		res = append(res, f)
-	}
-	return res, nil
-}
-
-///////////////////////////
-// Private error methods //
-
-// erf returns an error located at loc and formatted with msg and args.
-func (*Reader[K, V]) erf(loc core.Loc, format string, a ...any) error {
-	return &core.Diag{Err: fmt.Errorf("shape: "+format, a...), Loc: loc}
-}
-
-// where returns the location of the last consumed token, or that of the first if no token has been
-// consumed.
-func (r *Reader[K, V]) where() core.Loc {
+// Where returns the location of the last consumed token, clamped to valid input bounds.
+func (r *Reader[K, V]) Where() core.Loc {
 	if len(r.tokens) == 0 {
 		return core.Loc{}
 	}
-
 	pos := min(max(r.pos-1, 0), len(r.tokens)-1)
 	return r.tokens[pos].Loc
 }
 
-// wrap wraps err into a reader error.
-func (r *Reader[K, V]) wrap(v V, err error) (V, bool, error) {
-	if err != nil {
-		var zero V
-		return zero, true, r.erf(r.where(), "%w", err)
+/////////////////////
+// Reading methods //
+
+// ReadAll consumes all input and returns its forms.
+func (r *Reader[K, V]) ReadAll() ([]V, error) {
+	var forms []V
+	for {
+		form, err := r.ReadForm()
+		if err == Stop {
+			return forms, nil
+		}
+		if err != nil {
+			return nil, err
+		}
+		forms = append(forms, form)
 	}
-	return v, true, nil
+}
+
+// ReadForm reads the next form, skipping tokens whose handlers return ErrSkip.
+func (r *Reader[K, V]) ReadForm() (V, error) {
+	for {
+		if r.Done() {
+			var zero V
+			return zero, Stop
+		}
+		form, err := r.readOne()
+		if err == Skip {
+			continue
+		}
+		return form, err
+	}
+}
+
+// ReadDelimited reads forms up to and including the expected closing token.
+func (r *Reader[K, V]) ReadDelimited(closeKind K, closeText string) ([]V, error) {
+	base := len(r.scratch)
+	for {
+		if r.Done() {
+			r.discardScratch(base)
+			return nil, r.ErrAt(r.Where(), "unbalanced expression (missing %q)", closeText)
+		}
+		tok := r.tokens[r.pos]
+		if tok.Type == closeKind && tok.Text() == closeText {
+			r.pos++
+			count := len(r.scratch) - base
+			if count == 0 {
+				r.scratch = r.scratch[:base]
+				return nil, nil
+			}
+			forms := make([]V, count)
+			copy(forms, r.scratch[base:])
+			r.discardScratch(base)
+			return forms, nil
+		}
+		form, err := r.readOne()
+		if err == Skip {
+			continue
+		}
+		if err != nil {
+			r.discardScratch(base)
+			return nil, err
+		}
+		r.scratch = append(r.scratch, form)
+	}
+}
+
+// discardScratch drops the forms accumulated since base, clearing them for reuse.
+func (r *Reader[K, V]) discardScratch(base int) {
+	clear(r.scratch[base:])
+	r.scratch = r.scratch[:base]
+}
+
+// readOne consumes the next token and applies the handler registered for it.
+func (r *Reader[K, V]) readOne() (V, error) {
+	tok := r.tokens[r.pos]
+	r.pos++
+	entry := r.table.dispatch[tok.Type]
+	if entry != nil {
+		if entry.text != nil {
+			if h, ok := entry.text[tok.Text()]; ok {
+				return h.read(r, tok)
+			}
+		}
+		if entry.fallback != nil {
+			return entry.fallback.read(r, tok)
+		}
+		switch entry.unexpected {
+		case "delimiter":
+			var zero V
+			return zero, r.ErrAt(tok.Loc, "unexpected delimiter %q", tok.Text())
+		case "sigil":
+			var zero V
+			return zero, r.ErrAt(tok.Loc, "unexpected sigil %q", tok.Text())
+		}
+	}
+	var zero V
+	return zero, r.ErrAt(tok.Loc, "unexpected token %q", tok.Text())
 }

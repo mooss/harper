@@ -12,20 +12,17 @@ import (
 	"github.com/mooss/harper/go/rad"
 )
 
-// reader is Harp's reader, the set of rules that specify how to build an AST from raw Harp tokens.
-var reader = rad.Dialect[Kind, any]{Rules: []rad.Rule[Kind, any]{
+var grammar = damn.Must(rad.Compile(
 	rad.Atom(KindInt, mkInt),
 	rad.Atom(KindDQS, mkStr),
 	rad.Atom(KindSymbol, mkSym),
 	rad.Sequence(KindDelimiter, "(", ")", mkLst),
 	rad.Prefix(KindSigil, "'", apply("quote")),
-}}
-
-var spec = damn.Must(reader.Compile())
+))
 
 func ReadSource(src *core.Source) (*rad.Reader[Kind, any], error) {
 	toks, err := Tokenize(src)
-	return spec.NewReader(toks), err
+	return grammar.NewReader(toks), err
 }
 
 func ParseOne(src *core.Source) (any, error) {
@@ -33,15 +30,15 @@ func ParseOne(src *core.Source) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	return spec.ParseOne(toks)
+	return grammar.ParseOne(toks)
 }
 
 func ParseAll(src *core.Source) ([]any, error) {
-	reader, err := ReadSource(src)
+	toks, err := Tokenize(src)
 	if err != nil {
 		return nil, err
 	}
-	return reader.ReadAll()
+	return grammar.ParseAll(toks)
 }
 
 //////////////
@@ -65,16 +62,17 @@ func mkStr(tok Token) (any, error) {
 // mkSym constructs a symbol from the given input token, handling true, false and keywords as
 // special cases.
 func mkSym(tok Token) (any, error) {
-	switch tok.Text() {
+	text := tok.Text()
+	switch text {
 	case "true":
 		return typ.Bool(true), nil
 	case "false":
 		return typ.Bool(false), nil
 	}
-	if len(tok.Text()) > 0 && tok.Text()[0] == ':' {
-		return typ.Keyword(tok.Text()[1:]), nil
+	if len(text) > 0 && text[0] == ':' {
+		return typ.Keyword(text[1:]), nil
 	}
-	return typ.Symbol(tok.Text()), nil
+	return typ.Symbol(text), nil
 }
 
 // apply wraps the next form within a list application starting with the given symbol.

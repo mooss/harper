@@ -7,176 +7,277 @@ import (
 	"github.com/mooss/harper/go/core"
 )
 
-// ruleOp discriminates the kind of a grammar rule (atom, sequence, table, or prefix).
-type ruleOp int
+////////////////
+// Production //
 
-// Rule operations supported by a dialect.
+// prodOp discriminates the kind of a grammar production (atom, sequence, prefix, macro, or closing
+// marker).
+type prodOp uint8
+
+// Known production operations.
 const (
+	// opNone is the zero value of prodOp and matches no operation.
+	opNone prodOp = iota //nolint:unused
 	// opAtom converts a single token into a value with an atom function.
-	opAtom ruleOp = iota
+	opAtom
 	// opSequence collects a variable-length run of forms between delimiters.
 	opSequence
-	// opTable collects a delimited run of forms whose count is a multiple of the arity.
-	opTable
 	// opPrefix applies a transform to the single form following a sigil.
 	opPrefix
+	// opMacro delegates reading to a first-class reader macro function.
+	opMacro
+	// opClosing marks the closing delimiter registered for a sequence production.
+	opClosing
 )
 
-// Rule is a single grammar rule declared by a dialect; only the fields relevant to its op are used.
-type Rule[K comparable, V any] struct {
-	// op selects which of the other fields are meaningful for this rule.
-	op ruleOp
-	// kind is the token type the rule matches or produces.
+// Production is a single grammar rule part of a dialect definition.
+// It declares how tokens are transformed into a proper structure (the AST).
+type Production[K comparable, V any] struct {
+	// op selects which of the other fields are meaningful.
+	op prodOp
+	// kind is the token type matched or produced.
 	kind K
-	// open is the opening delimiter for sequence and table rules.
-	open string
-	// close is the closing delimiter for sequence and table rules.
+	// trigger is the token text the production matches, empty for kind-level productions.
+	trigger string
+	// close is the closing delimiter for sequences.
 	close string
-	// sigil is the prefix marker for prefix rules.
-	sigil string
-	// arity is the fixed form-count divisor for table rules.
-	arity int
-	// atomFn converts an atom token into a value for atom rules.
-	atomFn func(core.Token[K]) (V, error)
-	// build assembles the collected forms into a value for sequence and table rules.
-	build func([]V) (V, error)
-	// expand transforms the operand form for prefix rules.
-	expand func(V) (V, error)
+	// read consumes the reader and the triggering token to build a value.
+	read func(*Reader[K, V], core.Token[K]) (V, error)
+	// validationErr records a construction error to be surfaced at compile time.
+	validationErr error
 }
 
-// Dialect is an ordered set of rules describing a language grammar.
-type Dialect[K comparable, V any] struct {
-	// Rules is the ordered grammar definition of the dialect.
-	Rules []Rule[K, V]
-}
-
-// openSpec holds the compiled data of a sequence or table rule, keyed by its opening delimiter.
-type openSpec[K comparable, V any] struct {
-	// close is the closing delimiter expected after the opening one.
-	close string
-	// kind is the kind reported for the rule (used to match closing tokens).
-	kind K
-	// isTable distinguishes fixed-arity table rules from variable sequences.
-	isTable bool
-	// arity is the required form-count divisor when isTable is true.
-	arity int
-	// build assembles the collected forms into a value.
-	build func([]V) (V, error)
-}
-
-// token is the lookup key for open delimiters and prefix sigils.
-type token[Kind comparable] struct {
-	// kind is the expected token type.
-	kind Kind
-	// value is the expected token text (delimiter or sigil).
-	value string
-}
-
-// Spec is a compiled dialect: lookup tables mapping tokens to the parse and build actions of the rules.
-type Spec[K comparable, V any] struct {
-	// atoms maps atom kinds to their token-to-value conversion functions.
-	atoms map[K]func(core.Token[K]) (V, error)
-	// opens maps (kind, opening delimiter) tokens to their compiled specs.
-	opens map[token[K]]openSpec[K, V]
-	// prefixes maps (kind, sigil) tokens to their operand transforms.
-	prefixes map[token[K]]func(V) (V, error)
-	// delimKinds reports kinds that act as delimiters.
-	delimKinds map[K]bool
-	// prefixKinds reports kinds that act as sigils.
-	prefixKinds map[K]bool
-	// closes reports closing delimiter texts.
-	closes map[string]bool
-}
-
-// Atom defines an atomic value rule for kind using fn to convert a token.
-func Atom[K comparable, V any](kind K, fn func(core.Token[K]) (V, error)) Rule[K, V] {
-	return Rule[K, V]{op: opAtom, kind: kind, atomFn: fn}
-}
-
-// Sequence defines a variable-length delimited sequence rule.
-func Sequence[K comparable, V any](
-	kind K, open, until string, build func([]V) (V, error),
-) Rule[K, V] {
-	return Rule[K, V]{op: opSequence, kind: kind, open: open, close: until, build: build}
-}
-
-// Table defines a fixed-arity delimited table rule.
-func Table[K comparable, V any](
-	kind K, open, until string, arity int, build func([]V) (V, error),
-) Rule[K, V] {
-	return Rule[K, V]{op: opTable, kind: kind, open: open, close: until, arity: arity, build: build}
-}
-
-// Prefix defines a sigil prefix rule using expand to transform the operand.
-func Prefix[K comparable, V any](kind K, sigil string, expand func(V) (V, error)) Rule[K, V] {
-	return Rule[K, V]{op: opPrefix, kind: kind, sigil: sigil, expand: expand}
-}
-
-// Compile validates the dialect rules and builds a Spec for parsing.
+// Validate reports whether the production is well-formed.
 //
-//revive:disable:cognitive-complexity,cyclomatic,line-length-limit
-func (d Dialect[K, V]) Compile() (*Spec[K, V], error) {
-	res := &Spec[K, V]{
-		atoms:       make(map[K]func(core.Token[K]) (V, error)),
-		opens:       make(map[token[K]]openSpec[K, V]),
-		prefixes:    make(map[token[K]]func(V) (V, error)),
-		delimKinds:  make(map[K]bool),
-		prefixKinds: make(map[K]bool),
-		closes:      make(map[string]bool),
+//revive:disable:cyclomatic
+func (prod Production[K, V]) Validate() error {
+	if prod.validationErr != nil {
+		return prod.validationErr
 	}
-	for _, rule := range d.Rules {
-		switch rule.op {
-		case opAtom:
-			if _, ok := res.atoms[rule.kind]; ok {
-				return nil, fmt.Errorf("rad: duplicate atom kind %v", rule.kind)
-			}
-			res.atoms[rule.kind] = rule.atomFn
+	if prod.read == nil {
+		return errors.New("rad: nil production reader")
+	}
+	if prod.op == opSequence && prod.trigger == "" {
+		return errors.New("rad: empty open")
+	}
+	if prod.op == opSequence && prod.close == "" {
+		return errors.New("rad: empty close")
+	}
+	if prod.op == opPrefix && prod.trigger == "" {
+		return errors.New("rad: empty sigil")
+	}
+	if prod.op != opAtom && prod.op != opSequence &&
+		prod.op != opPrefix && prod.op != opMacro {
+		return fmt.Errorf("rad: unknown production operation %d", prod.op)
+	}
+	return nil
+}
+
+// Skip tells the reader to discard the current token and continue reading.
+var Skip = errors.New("rad: SKIP") //nolint:revive,staticcheck
+
+// Stop tells the reader to cease to process the input now.
+var Stop = errors.New("rad: STOP") //nolint:revive,staticcheck
+
+/////////////
+// Compile //
+
+// Compile validates productions and builds a readtable.
+func Compile[K comparable, V any](prods ...Production[K, V]) (*ReadTable[K, V], error) {
+	table := &ReadTable[K, V]{dispatch: make(map[K]*kindDispatcher[K, V], len(prods))}
+	for _, prod := range prods {
+		if err := prod.Validate(); err != nil {
+			return nil, err
+		}
+
+		entry := table.entry(prod.kind)
+		var label string
+		switch prod.op { //nolint:exhaustive
 		case opSequence:
-			if rule.open == "" {
-				return nil, errors.New("rad: empty open")
-			}
-			if rule.close == "" {
-				return nil, errors.New("rad: empty close")
-			}
-			key := token[K]{rule.kind, rule.open}
-			if _, ok := res.opens[key]; ok {
-				return nil, fmt.Errorf("rad: duplicate open (%v, %q)", rule.kind, rule.open)
-			}
-			res.opens[key] = openSpec[K, V]{close: rule.close, kind: rule.kind,
-				isTable: false, arity: 0, build: rule.build}
-			res.delimKinds[rule.kind] = true
-			res.closes[rule.close] = true
-		case opTable:
-			if rule.open == "" {
-				return nil, errors.New("rad: empty open")
-			}
-			if rule.close == "" {
-				return nil, errors.New("rad: empty close")
-			}
-			if rule.arity <= 0 {
-				return nil, fmt.Errorf("rad: invalid arity %d", rule.arity)
-			}
-			key := token[K]{rule.kind, rule.open}
-			if _, ok := res.opens[key]; ok {
-				return nil, fmt.Errorf("rad: duplicate open (%v, %q)", rule.kind, rule.open)
-			}
-			res.opens[key] = openSpec[K, V]{close: rule.close, kind: rule.kind,
-				isTable: true, arity: rule.arity, build: rule.build}
-			res.delimKinds[rule.kind] = true
-			res.closes[rule.close] = true
+			label = "delimiter"
 		case opPrefix:
-			if rule.sigil == "" {
-				return nil, errors.New("rad: empty sigil")
-			}
-			key := token[K]{rule.kind, rule.sigil}
-			if _, ok := res.prefixes[key]; ok {
-				return nil, fmt.Errorf("rad: duplicate sigil (%v, %q)", rule.kind, rule.sigil)
-			}
-			res.prefixes[key] = rule.expand
-			res.prefixKinds[rule.kind] = true
+			label = "sigil"
 		default:
-			return nil, fmt.Errorf("unknown rule op: %v", rule)
+			label = "token"
+		}
+		entry.setUnexpected(label)
+
+		h := handler[K, V]{op: prod.op, read: prod.read}
+		if err := entry.register(prod.kind, prod.trigger, h); err != nil {
+			return nil, err
+		}
+		if prod.op == opSequence && prod.trigger != prod.close {
+			closeHandler := handler[K, V]{
+				op: opClosing,
+				read: func(r *Reader[K, V], tok core.Token[K]) (V, error) {
+					var zero V
+					return zero, r.ErrAt(tok.Loc, "unexpected closing %q", tok.Text())
+				},
+			}
+			if err := entry.register(prod.kind, prod.close, closeHandler); err != nil {
+				return nil, err
+			}
 		}
 	}
-	return res, nil
+	return table, nil
+}
+
+/////////////////////////
+// Production builders //
+
+// Atom defines a kind-level atom conversion.
+func Atom[K comparable, V any](kind K, convert func(core.Token[K]) (V, error)) Production[K, V] {
+	prod := Production[K, V]{op: opAtom, kind: kind}
+	if convert == nil {
+		prod.validationErr = errors.New("rad: nil atom converter")
+	}
+	prod.read = func(r *Reader[K, V], tok core.Token[K]) (V, error) {
+		v, err := convert(tok)
+		if err != nil {
+			var zero V
+			return zero, r.ErrAt(tok.Loc, "%w", err)
+		}
+		return v, nil
+	}
+	return prod
+}
+
+// Sequence defines a variable-length delimited sequence.
+func Sequence[K comparable, V any](
+	kind K, opener, closer string, build func([]V) (V, error),
+) Production[K, V] {
+	prod := Production[K, V]{op: opSequence, kind: kind, trigger: opener, close: closer}
+	if build == nil {
+		prod.validationErr = errors.New("rad: nil sequence builder")
+	}
+	prod.read = func(r *Reader[K, V], _ core.Token[K]) (V, error) {
+		var zero V
+		forms, err := r.ReadDelimited(kind, closer)
+		if err != nil {
+			return zero, err
+		}
+		v, err := build(forms)
+		if err != nil {
+			return zero, r.ErrAt(r.Where(), "%w", err)
+		}
+		return v, nil
+	}
+	return prod
+}
+
+// Table defines a delimited table whose element count must be divisible by arity.
+func Table[K comparable, V any](
+	kind K, opener, closer string, arity int, build func([]V) (V, error),
+) Production[K, V] {
+	prod := Sequence(kind, opener, closer, func(forms []V) (V, error) {
+		if len(forms)%arity != 0 {
+			var zero V
+			return zero, fmt.Errorf(
+				"incomplete table literal %q: expected multiple of %d forms", closer, arity,
+			)
+		}
+		return build(forms)
+	})
+	if arity <= 0 {
+		prod.validationErr = fmt.Errorf("rad: invalid arity %d", arity)
+	}
+	return prod
+}
+
+// Prefix defines a sigil that expands the following form.
+func Prefix[K comparable, V any](kind K, sigil string, expand func(V) (V, error)) Production[K, V] {
+	prod := Production[K, V]{op: opPrefix, kind: kind, trigger: sigil}
+	if expand == nil {
+		prod.validationErr = errors.New("rad: nil prefix expander")
+	}
+	prod.read = func(r *Reader[K, V], tok core.Token[K]) (V, error) {
+		var zero V
+		form, err := r.ReadForm()
+		if err == Stop { //nolint:errorlint
+			return zero, r.ErrAt(tok.Loc, "dangling prefix %q (missing form)", tok.Text())
+		}
+		if err != nil {
+			return zero, err
+		}
+		v, err := expand(form)
+		if err != nil {
+			return zero, r.ErrAt(r.Where(), "%w", err)
+		}
+		return v, nil
+	}
+	return prod
+}
+
+// MacroFunc reads a form using the reader and the token that triggered the macro.
+type MacroFunc[K comparable, V any] func(*Reader[K, V], core.Token[K]) (V, error)
+
+// Macro defines a first-class reader macro for a kind and optional text trigger.
+func Macro[K comparable, V any](
+	kind K, trigger string, read MacroFunc[K, V],
+) Production[K, V] {
+	prod := Production[K, V]{op: opMacro, kind: kind, trigger: trigger, read: read}
+	if read == nil {
+		prod.validationErr = errors.New("rad: nil reader macro")
+	}
+	return prod
+}
+
+///////////////
+// Low level //
+// handler and kindDispatcher.
+
+// handler is the compiled form of a production, registered in a dispatch table.
+type handler[K comparable, V any] struct {
+	// op is the production operation performed by this handler.
+	op prodOp
+	// read consumes the reader and the triggering token to build a value.
+	read func(*Reader[K, V], core.Token[K]) (V, error)
+}
+
+// kindDispatcher groups the handlers registered for a single token kind.
+type kindDispatcher[K comparable, V any] struct {
+	// text maps token text to the handler registered for it.
+	text map[string]handler[K, V]
+	// fallback handles tokens of this kind that match no text handler.
+	fallback *handler[K, V]
+	// unexpected labels the kind in diagnostics when no handler matches.
+	unexpected string
+}
+
+// setUnexpected records the diagnostic label for the kind, generalizing to "token" when the kind
+// serves multiple roles.
+func (entry *kindDispatcher[K, V]) setUnexpected(label string) {
+	if entry.unexpected == "" {
+		entry.unexpected = label
+	} else if entry.unexpected != label {
+		entry.unexpected = "token"
+	}
+}
+
+// register installs a handler for (kind, trigger), rejecting conflicting productions.
+func (entry *kindDispatcher[K, V]) register(
+	kind K, trigger string, h handler[K, V],
+) error {
+	if trigger == "" {
+		if entry.fallback != nil {
+			return fmt.Errorf("rad: duplicate kind-level production for %v", kind)
+		}
+		entry.fallback = &h
+		return nil
+	}
+	if entry.text == nil {
+		entry.text = make(map[string]handler[K, V])
+	}
+	if previous, ok := entry.text[trigger]; ok {
+		if previous.op == opClosing && h.op == opClosing {
+			return nil
+		}
+		if previous.op == opClosing {
+			msg := "rad: production (%v, %q) conflicts with a closing delimiter"
+			return fmt.Errorf(msg, kind, trigger)
+		}
+		return fmt.Errorf("rad: duplicate text production (%v, %q)", kind, trigger)
+	}
+	entry.text[trigger] = h
+	return nil
 }

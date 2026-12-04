@@ -1,14 +1,14 @@
+//nolint:errorlint
 //revive:disable:cognitive-complexity,cyclomatic,function-length,line-length-limit
 package harp_test
 
 import (
-	"errors"
-	"io"
 	"testing"
 
 	"github.com/mooss/bagend/go/assert"
 	"github.com/mooss/harper/go/harp"
 	"github.com/mooss/harper/go/harp/typ"
+	"github.com/mooss/harper/go/rad"
 )
 
 type PO = assert.Case[string, any]
@@ -199,7 +199,7 @@ func TestReadStrReader(t *testing.T) {
 			a.Fatalf("expected no rest, got %#v", got)
 		}
 		_, err = r.ReadForm()
-		if !errors.Is(err, io.EOF) {
+		if err != rad.Stop {
 			a.Fatalf("expected EOF, got %v", err)
 		}
 	})
@@ -215,7 +215,7 @@ func TestReadStrReader(t *testing.T) {
 			a.Fatal("expected Done after read")
 		}
 		_, err := r.ReadForm()
-		if !errors.Is(err, io.EOF) {
+		if err != rad.Stop {
 			a.Fatalf("expected EOF, got %v", err)
 		}
 	})
