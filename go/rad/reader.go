@@ -158,13 +158,9 @@ func (r *Reader[K, V]) readOne() (V, error) {
 		if entry.fallback != nil {
 			return entry.fallback.read(r, tok)
 		}
-		switch entry.unexpected {
-		case "delimiter":
+		if entry.unexpected != "" {
 			var zero V
-			return zero, r.ErrAt(tok.Loc, "unexpected delimiter %q", tok.Text())
-		case "sigil":
-			var zero V
-			return zero, r.ErrAt(tok.Loc, "unexpected sigil %q", tok.Text())
+			return zero, r.ErrAt(tok.Loc, "unexpected %s %q", entry.unexpected, tok.Text())
 		}
 	}
 	var zero V

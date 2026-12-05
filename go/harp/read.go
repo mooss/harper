@@ -12,13 +12,14 @@ import (
 	"github.com/mooss/harper/go/rad"
 )
 
-var grammar = damn.Must(rad.Compile(
+var prods = []rad.Production[Kind, any]{
 	rad.Atom(KindInt, mkInt),
 	rad.Atom(KindDQS, mkStr),
 	rad.Atom(KindSymbol, mkSym),
 	rad.Sequence(KindDelimiter, "(", ")", mkLst),
 	rad.Prefix(KindSigil, "'", apply("quote")),
-))
+}
+var grammar = damn.Must(rad.Compile(prods...))
 
 func ReadSource(src *core.Source) (*rad.Reader[Kind, any], error) {
 	toks, err := Tokenize(src)
@@ -44,14 +45,21 @@ func ParseAll(src *core.Source) ([]any, error) {
 //////////////
 // Builders //
 
-// mkLst wraps a sequence of elements into a list.
-func mkLst(elements []any) (any, error) { return typ.List(elements), nil }
+// apply wraps the next form within a list application starting with the given symbol.
+func apply(sym string) func(any) (any, error) {
+	return func(n any) (any, error) {
+		return typ.List{typ.Symbol(sym), n}, nil
+	}
+}
 
 // mkInt constructs an int from the given input token.
 func mkInt(tok Token) (any, error) {
 	i, err := strconv.ParseInt(tok.Text(), 10, bits.UintSize)
 	return typ.Int(i), damn.Qualify(errors.Unwrap(err), "int")
 }
+
+// mkLst wraps a sequence of elements into a list.
+func mkLst(elements []any) (any, error) { return typ.List(elements), nil }
 
 // mkStr constructs a string from the given input token.
 func mkStr(tok Token) (any, error) {
@@ -73,11 +81,4 @@ func mkSym(tok Token) (any, error) {
 		return typ.Keyword(text[1:]), nil
 	}
 	return typ.Symbol(text), nil
-}
-
-// apply wraps the next form within a list application starting with the given symbol.
-func apply(sym string) func(any) (any, error) {
-	return func(n any) (any, error) {
-		return typ.List{typ.Symbol(sym), n}, nil
-	}
 }

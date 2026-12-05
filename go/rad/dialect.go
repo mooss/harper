@@ -191,6 +191,8 @@ func Table[K comparable, V any](
 	})
 	if arity <= 0 {
 		prod.validationErr = fmt.Errorf("rad: invalid arity %d", arity)
+	} else if build == nil {
+		prod.validationErr = errors.New("rad: nil table builder")
 	}
 	return prod
 }
