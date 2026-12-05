@@ -20,14 +20,14 @@ const (
 	opNone prodOp = iota //nolint:unused
 	// opAtom converts a single token into a value with an atom function.
 	opAtom
-	// opSequence collects a variable-length run of forms between delimiters.
-	opSequence
-	// opPrefix applies a transform to the single form following a sigil.
-	opPrefix
-	// opMacro delegates reading to a first-class reader macro function.
-	opMacro
 	// opClosing marks the closing delimiter registered for a sequence production.
 	opClosing
+	// opMacro delegates reading to a first-class reader macro function.
+	opMacro
+	// opPrefix applies a transform to the single form following a sigil.
+	opPrefix
+	// opSequence collects a variable-length run of forms between delimiters.
+	opSequence
 )
 
 // Production is a single grammar rule part of a dialect definition.
@@ -73,6 +73,43 @@ func (prod Production[K, V]) Validate() error {
 	return nil
 }
 
+// Label returns the diagnostic label for the production.
+func (prod Production[K, V]) Label() string {
+	switch prod.op { //nolint:exhaustive
+	case opSequence:
+		return "delimiter"
+	case opPrefix:
+		return "sigil"
+	default:
+		return "token"
+	}
+}
+
+// CompileInto compiles a validated production into table.
+func (prod Production[K, V]) CompileInto(table *ReadTable[K, V]) error {
+	entry := table.entry(prod.kind)
+	entry.setUnexpected(prod.Label())
+
+	h := handler[K, V]{op: prod.op, read: prod.read}
+	if err := entry.register(prod.kind, prod.trigger, h); err != nil {
+		return err
+	}
+	if prod.op == opSequence && prod.trigger != prod.close {
+		closeHandler := handler[K, V]{
+			op: opClosing,
+			read: func(r *Reader[K, V], tok core.Token[K]) (V, error) {
+				var zero V
+				return zero, r.ErrAt(tok.Loc, "unexpected closing %q", tok.Text())
+			},
+		}
+		if err := entry.register(prod.kind, prod.close, closeHandler); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
 // Skip tells the reader to discard the current token and continue reading.
 var Skip = errors.New("rad: SKIP") //nolint:revive,staticcheck
 
@@ -89,34 +126,8 @@ func Compile[K comparable, V any](prods ...Production[K, V]) (*ReadTable[K, V], 
 		if err := prod.Validate(); err != nil {
 			return nil, err
 		}
-
-		entry := table.entry(prod.kind)
-		var label string
-		switch prod.op { //nolint:exhaustive
-		case opSequence:
-			label = "delimiter"
-		case opPrefix:
-			label = "sigil"
-		default:
-			label = "token"
-		}
-		entry.setUnexpected(label)
-
-		h := handler[K, V]{op: prod.op, read: prod.read}
-		if err := entry.register(prod.kind, prod.trigger, h); err != nil {
+		if err := prod.CompileInto(table); err != nil {
 			return nil, err
-		}
-		if prod.op == opSequence && prod.trigger != prod.close {
-			closeHandler := handler[K, V]{
-				op: opClosing,
-				read: func(r *Reader[K, V], tok core.Token[K]) (V, error) {
-					var zero V
-					return zero, r.ErrAt(tok.Loc, "unexpected closing %q", tok.Text())
-				},
-			}
-			if err := entry.register(prod.kind, prod.close, closeHandler); err != nil {
-				return nil, err
-			}
 		}
 	}
 	return table, nil
