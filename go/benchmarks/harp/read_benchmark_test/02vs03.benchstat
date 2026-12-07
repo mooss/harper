@@ -1,0 +1,64 @@
+goos: linux
+goarch: amd64
+pkg: github.com/mooss/harper/go/harp
+cpu: AMD Custom APU 0405
+                                 │ benchmarks/harp/read_benchmark_test/02-bbf3f4067eb2.bench │ benchmarks/harp/read_benchmark_test/03-21811d997af6.bench │
+                                 │                          sec/op                           │              sec/op                vs base                │
+ReaderSynthetic/small-shallow-8                                                 26.41µ ± 36%                        28.95µ ± 35%   +9.60% (p=0.043 n=10)
+ReaderSynthetic/medium-shallow-8                                                3.180m ±  1%                        3.522m ±  0%  +10.74% (p=0.000 n=10)
+ReaderSynthetic/medium-deep-8                                                   36.46m ±  1%                        40.46m ±  1%  +10.99% (p=0.000 n=10)
+ReaderSynthetic/large-shallow-8                                                 306.2m ±  2%                        324.6m ±  3%   +5.99% (p=0.000 n=10)
+ReaderSynthetic/large-deep-8                                                     3.224 ±  6%                         3.630 ±  2%  +12.58% (p=0.000 n=10)
+ReaderHandcrafted/single-8                                                      21.32µ ±  0%                        23.45µ ±  0%   +9.98% (p=0.000 n=10)
+ReaderHandcrafted/x100-8                                                        2.153m ±  1%                        2.474m ±  1%  +14.91% (p=0.000 n=10)
+ReaderHandcrafted/x10000-8                                                      220.0m ±  1%                        238.7m ±  1%   +8.48% (p=0.000 n=10)
+ReaderNested/10-8                                                               3.227µ ±  1%                        3.595µ ±  0%  +11.39% (p=0.000 n=10)
+ReaderNested/100-8                                                              25.64µ ±  0%                        28.88µ ±  1%  +12.61% (p=0.000 n=10)
+ReaderNested/1000-8                                                             269.8µ ±  1%                        309.1µ ±  1%  +14.54% (p=0.000 n=10)
+geomean                                                                         1.810m                              2.010m        +11.05%
+
+                                 │ benchmarks/harp/read_benchmark_test/02-bbf3f4067eb2.bench │ benchmarks/harp/read_benchmark_test/03-21811d997af6.bench │
+                                 │                            B/s                            │                B/s                 vs base                │
+ReaderSynthetic/small-shallow-8                                                16.21Mi ± 27%                       14.79Mi ± 26%   -8.76% (p=0.041 n=10)
+ReaderSynthetic/medium-shallow-8                                               13.39Mi ±  1%                       12.10Mi ±  0%   -9.68% (p=0.000 n=10)
+ReaderSynthetic/medium-deep-8                                                  11.65Mi ±  1%                       10.50Mi ±  1%   -9.86% (p=0.000 n=10)
+ReaderSynthetic/large-shallow-8                                                13.94Mi ±  2%                       13.16Mi ±  3%   -5.64% (p=0.000 n=10)
+ReaderSynthetic/large-deep-8                                                   14.47Mi ±  6%                       12.85Mi ±  2%  -11.17% (p=0.000 n=10)
+ReaderHandcrafted/single-8                                                     12.12Mi ±  1%                       11.02Mi ±  0%   -9.05% (p=0.000 n=10)
+ReaderHandcrafted/x100-8                                                       12.01Mi ±  1%                       10.45Mi ±  1%  -12.99% (p=0.000 n=10)
+ReaderHandcrafted/x10000-8                                                     11.74Mi ±  1%                       10.83Mi ±  1%   -7.80% (p=0.000 n=10)
+ReaderNested/10-8                                                              7.091Mi ±  1%                       6.366Mi ±  0%  -10.22% (p=0.000 n=10)
+ReaderNested/100-8                                                             7.586Mi ±  0%                       6.738Mi ±  1%  -11.19% (p=0.000 n=10)
+ReaderNested/1000-8                                                            7.081Mi ±  1%                       6.185Mi ±  1%  -12.66% (p=0.000 n=10)
+geomean                                                                        11.15Mi                             10.05Mi         -9.93%
+
+                                 │ benchmarks/harp/read_benchmark_test/02-bbf3f4067eb2.bench │ benchmarks/harp/read_benchmark_test/03-21811d997af6.bench │
+                                 │                           B/op                            │               B/op                 vs base                │
+ReaderSynthetic/small-shallow-8                                                 13.63Ki ± 0%                        17.66Ki ± 0%  +29.57% (p=0.000 n=10)
+ReaderSynthetic/medium-shallow-8                                                2.241Mi ± 0%                        2.549Mi ± 0%  +13.77% (p=0.000 n=10)
+ReaderSynthetic/medium-deep-8                                                   25.24Mi ± 0%                        28.15Mi ± 0%  +11.52% (p=0.000 n=10)
+ReaderSynthetic/large-shallow-8                                                 249.9Mi ± 0%                        288.1Mi ± 0%  +15.28% (p=0.000 n=10)
+ReaderSynthetic/large-deep-8                                                    2.774Gi ± 0%                        3.092Gi ± 0%  +11.49% (p=0.000 n=10)
+ReaderHandcrafted/single-8                                                      12.31Ki ± 0%                        15.36Ki ± 0%  +24.75% (p=0.000 n=10)
+ReaderHandcrafted/x100-8                                                        1.657Mi ± 0%                        1.871Mi ± 0%  +12.92% (p=0.000 n=10)
+ReaderHandcrafted/x10000-8                                                      192.1Mi ± 0%                        216.9Mi ± 0%  +12.90% (p=0.000 n=10)
+ReaderNested/10-8                                                               2.617Ki ± 0%                        2.992Ki ± 0%  +14.33% (p=0.000 n=10)
+ReaderNested/100-8                                                              22.63Ki ± 0%                        25.82Ki ± 0%  +14.08% (p=0.000 n=10)
+ReaderNested/1000-8                                                             227.8Ki ± 0%                        259.1Ki ± 0%  +13.75% (p=0.000 n=10)
+geomean                                                                         1.343Mi                             1.555Mi       +15.72%
+
+                                 │ benchmarks/harp/read_benchmark_test/02-bbf3f4067eb2.bench │ benchmarks/harp/read_benchmark_test/03-21811d997af6.bench │
+                                 │                         allocs/op                         │            allocs/op              vs base                 │
+ReaderSynthetic/small-shallow-8                                                   161.0 ± 0%                         161.0 ± 0%       ~ (p=1.000 n=10) ¹
+ReaderSynthetic/medium-shallow-8                                                 14.71k ± 0%                        14.71k ± 0%  -0.01% (p=0.000 n=10)
+ReaderSynthetic/medium-deep-8                                                    153.5k ± 0%                        153.5k ± 0%       ~ (p=1.000 n=10) ¹
+ReaderSynthetic/large-shallow-8                                                  1.458M ± 0%                        1.458M ± 0%  +0.00% (p=0.000 n=10)
+ReaderSynthetic/large-deep-8                                                     16.87M ± 0%                        16.87M ± 0%  +0.00% (p=0.000 n=10)
+ReaderHandcrafted/single-8                                                        113.0 ± 0%                         113.0 ± 0%       ~ (p=1.000 n=10) ¹
+ReaderHandcrafted/x100-8                                                         9.436k ± 0%                        9.436k ± 0%       ~ (p=1.000 n=10) ¹
+ReaderHandcrafted/x10000-8                                                       940.1k ± 0%                        940.1k ± 0%  +0.00% (p=0.000 n=10)
+ReaderNested/10-8                                                                 31.00 ± 0%                         31.00 ± 0%       ~ (p=1.000 n=10) ¹
+ReaderNested/100-8                                                                214.0 ± 0%                         214.0 ± 0%       ~ (p=1.000 n=10) ¹
+ReaderNested/1000-8                                                              2.018k ± 0%                        2.018k ± 0%       ~ (p=1.000 n=10) ¹
+geomean                                                                          10.17k                             10.17k       -0.00%
+¹ all samples are equal
