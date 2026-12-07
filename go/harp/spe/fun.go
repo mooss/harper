@@ -28,7 +28,7 @@ func Fun(envr *typ.Env, paramlist typ.Syntax, body typ.Syntax) (any, error) {
 	}
 	if amperpos != len(symlist)-2 {
 		msg := "invalid `&` in fun params, should be just before the last symbol"
-		return nil, bindings[amperpos].Loc.NewDiag(msg)
+		return nil, bindings[amperpos].Loc.NewErr(msg)
 	}
 
 	rest := string(symlist[amperpos+1])

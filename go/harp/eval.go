@@ -17,10 +17,10 @@ func Eval(node typ.Syntax, envr *typ.Env) (any, error) {
 	case typ.Bool, typ.Int, typ.Keyword, typ.String:
 		return val, nil
 	case typ.Builtin, typ.Closure, typ.Special:
-		return nil, node.Loc.FmtDiag("cannot evaluate %#q", damn.Must(Repr(val)))
+		return nil, node.Loc.FmtErr("cannot evaluate %#q", damn.Must(Repr(val)))
 	case typ.List:
 		if len(val) == 0 {
-			return nil, node.Loc.NewDiag("cannot evaluate the empty list")
+			return nil, node.Loc.NewErr("cannot evaluate the empty list")
 		}
 		op, err := Eval(val[0], envr)
 		if err != nil {
@@ -41,7 +41,7 @@ func Eval(node typ.Syntax, envr *typ.Env) (any, error) {
 		return node.Loc.Wrap2(envr.Need(string(val)))
 	default:
 	}
-	return nil, node.Loc.FmtDiag("cannot evaluate %T (unknown type)", node.Value)
+	return nil, node.Loc.FmtErr("cannot evaluate %T (unknown type)", node.Value)
 }
 
 func evalFun(

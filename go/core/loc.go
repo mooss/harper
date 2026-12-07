@@ -12,8 +12,8 @@ type Loc struct {
 	End   int
 }
 
-// FmtDiag formats a new *Diag error from a format string and arguments.
-func (l Loc) FmtDiag(format string, args ...any) error {
+// FmtErr formats a new *Diag error from a format string and arguments.
+func (l Loc) FmtErr(format string, args ...any) error {
 	return NewDiag(l, fmt.Errorf(format, args...))
 }
 
@@ -36,8 +36,8 @@ func (l Loc) Join(other Loc) Loc {
 	}
 }
 
-// NewDiag creates a new *Diag error from a message.
-func (l Loc) NewDiag(msg string) error { return NewDiag(l, errors.New(msg)) }
+// NewErr creates a new *Diag error from a message.
+func (l Loc) NewErr(msg string) error { return NewDiag(l, errors.New(msg)) }
 
 // Position returns the line:col location of the start.
 func (l Loc) Position() string {

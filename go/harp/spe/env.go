@@ -32,7 +32,7 @@ func Let(envr *typ.Env, bindings typ.Syntax, form typ.Syntax) (any, error) {
 	}
 
 	if len(bindlist)%2 != 0 {
-		return nil, bindings.Loc.NewDiag("odd-numbered let bindings")
+		return nil, bindings.Loc.NewErr("odd-numbered let bindings")
 	}
 
 	letenv := envr.Nest(nil)
