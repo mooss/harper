@@ -85,6 +85,7 @@ def run_and_tee(cmd, output_path, cwd=None, header_lines=()):
             output.write(line)
         returncode = process.wait()
         if returncode != 0:
+            output_path.unlink(missing_ok=True)
             raise subprocess.CalledProcessError(returncode, cmd)
 
 
