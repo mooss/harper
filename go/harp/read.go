@@ -26,15 +26,15 @@ func ReadSource(src *core.Source) (*rad.Reader[Kind, any], error) {
 	return grammar.NewReader(toks), err
 }
 
-func ParseOne(src *core.Source) (any, error) {
+func ParseOne(src *core.Source) (typ.Syntax, error) {
 	toks, err := Tokenize(src)
 	if err != nil {
-		return nil, err
+		return typ.Syntax{}, err
 	}
 	return grammar.ParseOne(toks)
 }
 
-func ParseAll(src *core.Source) ([]any, error) {
+func ParseAll(src *core.Source) ([]typ.Syntax, error) {
 	toks, err := Tokenize(src)
 	if err != nil {
 		return nil, err
@@ -46,9 +46,10 @@ func ParseAll(src *core.Source) ([]any, error) {
 // Builders //
 
 // apply wraps the next form within a list application starting with the given symbol.
-func apply(sym string) func(any) (any, error) {
-	return func(n any) (any, error) {
-		return typ.List{typ.Symbol(sym), n}, nil
+func apply(sym string) func(core.Token[Kind], typ.Syntax) (any, error) {
+	return func(tok core.Token[Kind], n typ.Syntax) (any, error) {
+		call := typ.Syntax{Value: typ.Symbol(sym), Loc: tok.Loc}
+		return typ.List{call, n}, nil
 	}
 }
 
@@ -59,7 +60,7 @@ func mkInt(tok Token) (any, error) {
 }
 
 // mkLst wraps a sequence of elements into a list.
-func mkLst(elements []any) (any, error) { return typ.List(elements), nil }
+func mkLst(elements []typ.Syntax) (any, error) { return typ.List(elements), nil }
 
 // mkStr constructs a string from the given input token.
 func mkStr(tok Token) (any, error) {

@@ -6,6 +6,9 @@ import (
 	"testing"
 
 	"github.com/mooss/bagend/go/assert"
+	"github.com/mooss/bagend/go/fun"
+	"github.com/mooss/bagend/go/fun/eager/lie"
+	"github.com/mooss/harper/go/core"
 	"github.com/mooss/harper/go/harp"
 	"github.com/mooss/harper/go/harp/typ"
 	"github.com/mooss/harper/go/rad"
@@ -13,6 +16,29 @@ import (
 
 type PO = assert.Case[string, any]
 type PA = assert.Case[string, []any]
+
+// Node builders for location-free expectations.
+func mkint(n int) typ.Syntax                { return typ.Syntax{Value: typ.Int(n)} }
+func mkstr(s string) typ.Syntax             { return typ.Syntax{Value: typ.String(s)} }
+func mksym(s string) typ.Syntax             { return typ.Syntax{Value: typ.Symbol(s)} }
+func mkkw(s string) typ.Syntax              { return typ.Syntax{Value: typ.Keyword(s)} }
+func mkbool(b bool) typ.Syntax              { return typ.Syntax{Value: typ.Bool(b)} }
+func mklist(nodes ...typ.Syntax) typ.Syntax { return typ.Syntax{Value: typ.List(nodes)} }
+
+// stripLoc returns node with its location cleared and, recursively, the locations of nested list
+// elements, so parsed values can be compared against location-free expectations.
+func stripLoc(node typ.Syntax) typ.Syntax {
+	if list, isList := node.Value.(typ.List); isList {
+		node.Value = typ.List(lie.Map(stripLoc, list))
+	}
+	node.Loc = core.Loc{}
+	return node
+}
+
+// stripNodes strips the locations of every node in the slice.
+func stripNodes(nodes []typ.Syntax) []any {
+	return lie.Map(fun.Box(stripLoc), nodes)
+}
 
 func checkOne(a assert.A, c PO) {
 	a.Helper()
@@ -22,7 +48,7 @@ func checkOne(a assert.A, c PO) {
 		return
 	}
 	a.NoError(err)
-	a.Equal(got, c.Want)
+	a.Equal(stripLoc(got), c.Want)
 }
 
 func checkAll(a assert.A, c PA) {
@@ -33,83 +59,83 @@ func checkAll(a assert.A, c PA) {
 		return
 	}
 	a.NoError(err)
-	a.Equal(got, c.Want)
+	a.Equal(stripNodes(got), c.Want)
 }
 
 func TestParseOneAtoms(t *testing.T) {
 	a := assert.New(t)
 	a.RunCases("atoms", checkOne,
-		PO{Name: "zero", Input: "0", Want: typ.Int(0)},
-		PO{Name: "int", Input: "42", Want: typ.Int(42)},
-		PO{Name: "int leading zeros", Input: "007", Want: typ.Int(7)},
-		PO{Name: "int large", Input: "1234567890", Want: typ.Int(1234567890)},
-		PO{Name: "int surrounding space", Input: "  7  ", Want: typ.Int(7)},
-		PO{Name: "int newline", Input: "\n99\n", Want: typ.Int(99)},
+		PO{Name: "zero", Input: "0", Want: mkint(0)},
+		PO{Name: "int", Input: "42", Want: mkint(42)},
+		PO{Name: "int leading zeros", Input: "007", Want: mkint(7)},
+		PO{Name: "int large", Input: "1234567890", Want: mkint(1234567890)},
+		PO{Name: "int surrounding space", Input: "  7  ", Want: mkint(7)},
+		PO{Name: "int newline", Input: "\n99\n", Want: mkint(99)},
 
-		PO{Name: "empty string", Input: `""`, Want: typ.String("")},
-		PO{Name: "simple string", Input: `"hello"`, Want: typ.String("hello")},
-		PO{Name: "string with spaces", Input: `"a b c"`, Want: typ.String("a b c")},
-		PO{Name: "string escaped quote", Input: `"a\"b"`, Want: typ.String(`a"b`)},
-		PO{Name: "string escaped backslash", Input: `"a\\b"`, Want: typ.String(`a\b`)},
-		PO{Name: "string escaped newline", Input: `"a\nb"`, Want: typ.String("a\nb")},
+		PO{Name: "empty string", Input: `""`, Want: mkstr("")},
+		PO{Name: "simple string", Input: `"hello"`, Want: mkstr("hello")},
+		PO{Name: "string with spaces", Input: `"a b c"`, Want: mkstr("a b c")},
+		PO{Name: "string escaped quote", Input: `"a\"b"`, Want: mkstr(`a"b`)},
+		PO{Name: "string escaped backslash", Input: `"a\\b"`, Want: mkstr(`a\b`)},
+		PO{Name: "string escaped newline", Input: `"a\nb"`, Want: mkstr("a\nb")},
 		PO{Name: "string escaped tab", Input: `"a\tb"`, WantErr: true},
 
-		PO{Name: "symbol", Input: "foo", Want: typ.Symbol("foo")},
-		PO{Name: "symbol with dash", Input: "foo-bar", Want: typ.Symbol("foo-bar")},
-		PO{Name: "symbol plus", Input: "+", Want: typ.Symbol("+")},
-		PO{Name: "symbol star", Input: "*", Want: typ.Symbol("*")},
-		PO{Name: "symbol with digits", Input: "a1", Want: typ.Symbol("a1")},
-		PO{Name: "symbol true prefix", Input: "trueX", Want: typ.Symbol("trueX")},
-		PO{Name: "symbol false prefix", Input: "falsey", Want: typ.Symbol("falsey")},
-		PO{Name: "symbol question", Input: "foo?", Want: typ.Symbol("foo?")},
+		PO{Name: "symbol", Input: "foo", Want: mksym("foo")},
+		PO{Name: "symbol with dash", Input: "foo-bar", Want: mksym("foo-bar")},
+		PO{Name: "symbol plus", Input: "+", Want: mksym("+")},
+		PO{Name: "symbol star", Input: "*", Want: mksym("*")},
+		PO{Name: "symbol with digits", Input: "a1", Want: mksym("a1")},
+		PO{Name: "symbol true prefix", Input: "trueX", Want: mksym("trueX")},
+		PO{Name: "symbol false prefix", Input: "falsey", Want: mksym("falsey")},
+		PO{Name: "symbol question", Input: "foo?", Want: mksym("foo?")},
 
-		PO{Name: "true", Input: "true", Want: typ.Bool(true)},
-		PO{Name: "false", Input: "false", Want: typ.Bool(false)},
+		PO{Name: "true", Input: "true", Want: mkbool(true)},
+		PO{Name: "false", Input: "false", Want: mkbool(false)},
 
-		PO{Name: "keyword", Input: ":foo", Want: typ.Keyword("foo")},
-		PO{Name: "keyword dash", Input: ":foo-bar", Want: typ.Keyword("foo-bar")},
-		PO{Name: "keyword single char", Input: ":a", Want: typ.Keyword("a")},
+		PO{Name: "keyword", Input: ":foo", Want: mkkw("foo")},
+		PO{Name: "keyword dash", Input: ":foo-bar", Want: mkkw("foo-bar")},
+		PO{Name: "keyword single char", Input: ":a", Want: mkkw("a")},
 	)
 }
 
 func TestParseOneLists(t *testing.T) {
 	a := assert.New(t)
 	a.RunCases("lists", checkOne,
-		PO{Name: "empty", Input: "()", Want: typ.List(nil)},
-		PO{Name: "empty spaced", Input: "( )", Want: typ.List(nil)},
-		PO{Name: "empty multiline", Input: "(\n)", Want: typ.List(nil)},
-		PO{Name: "single int", Input: "(1)", Want: typ.List{typ.Int(1)}},
-		PO{Name: "two ints", Input: "(1 2)", Want: typ.List{typ.Int(1), typ.Int(2)}},
-		PO{Name: "many ints", Input: "(1 2 3 4)", Want: typ.List{typ.Int(1), typ.Int(2), typ.Int(3), typ.Int(4)}},
-		PO{Name: "nested empty", Input: "(())", Want: typ.List{typ.List(nil)}},
-		PO{Name: "nested", Input: "((1) (2 3))", Want: typ.List{typ.List{typ.Int(1)}, typ.List{typ.Int(2), typ.Int(3)}}},
-		PO{Name: "deep nest", Input: "(((((1)))))", Want: typ.List{typ.List{typ.List{typ.List{typ.List{typ.Int(1)}}}}}},
-		PO{Name: "mixed", Input: `(1 "a" foo :k true false)`, Want: typ.List{typ.Int(1), typ.String("a"), typ.Symbol("foo"), typ.Keyword("k"), typ.Bool(true), typ.Bool(false)}},
-		PO{Name: "whitespace", Input: "  (  1   2  )  ", Want: typ.List{typ.Int(1), typ.Int(2)}},
-		PO{Name: "newlines", Input: "(1\n2\n3)", Want: typ.List{typ.Int(1), typ.Int(2), typ.Int(3)}},
-		PO{Name: "list of lists strings", Input: `(("a" "b") ("c"))`, Want: typ.List{typ.List{typ.String("a"), typ.String("b")}, typ.List{typ.String("c")}}},
-		PO{Name: "single symbol", Input: "(foo)", Want: typ.List{typ.Symbol("foo")}},
-		PO{Name: "quote inside", Input: "('a 'b)", Want: typ.List{typ.List{typ.Symbol("quote"), typ.Symbol("a")}, typ.List{typ.Symbol("quote"), typ.Symbol("b")}}},
+		PO{Name: "empty", Input: "()", Want: mklist()},
+		PO{Name: "empty spaced", Input: "( )", Want: mklist()},
+		PO{Name: "empty multiline", Input: "(\n)", Want: mklist()},
+		PO{Name: "single int", Input: "(1)", Want: mklist(mkint(1))},
+		PO{Name: "two ints", Input: "(1 2)", Want: mklist(mkint(1), mkint(2))},
+		PO{Name: "many ints", Input: "(1 2 3 4)", Want: mklist(mkint(1), mkint(2), mkint(3), mkint(4))},
+		PO{Name: "nested empty", Input: "(())", Want: mklist(mklist())},
+		PO{Name: "nested", Input: "((1) (2 3))", Want: mklist(mklist(mkint(1)), mklist(mkint(2), mkint(3)))},
+		PO{Name: "deep nest", Input: "(((((1)))))", Want: mklist(mklist(mklist(mklist(mklist(mkint(1))))))},
+		PO{Name: "mixed", Input: `(1 "a" foo :k true false)`, Want: mklist(mkint(1), mkstr("a"), mksym("foo"), mkkw("k"), mkbool(true), mkbool(false))},
+		PO{Name: "whitespace", Input: "  (  1   2  )  ", Want: mklist(mkint(1), mkint(2))},
+		PO{Name: "newlines", Input: "(1\n2\n3)", Want: mklist(mkint(1), mkint(2), mkint(3))},
+		PO{Name: "list of lists strings", Input: `(("a" "b") ("c"))`, Want: mklist(mklist(mkstr("a"), mkstr("b")), mklist(mkstr("c")))},
+		PO{Name: "single symbol", Input: "(foo)", Want: mklist(mksym("foo"))},
+		PO{Name: "quote inside", Input: "('a 'b)", Want: mklist(mklist(mksym("quote"), mksym("a")), mklist(mksym("quote"), mksym("b")))},
 	)
 }
 
 func TestParseQuote(t *testing.T) {
 	a := assert.New(t)
 	a.RunCases("quote", checkOne,
-		PO{Name: "quote sym", Input: "'a", Want: typ.List{typ.Symbol("quote"), typ.Symbol("a")}},
-		PO{Name: "quote int", Input: "'1", Want: typ.List{typ.Symbol("quote"), typ.Int(1)}},
-		PO{Name: "quote string", Input: `'"hi"`, Want: typ.List{typ.Symbol("quote"), typ.String("hi")}},
-		PO{Name: "quote true", Input: "'true", Want: typ.List{typ.Symbol("quote"), typ.Bool(true)}},
-		PO{Name: "quote keyword", Input: "':k", Want: typ.List{typ.Symbol("quote"), typ.Keyword("k")}},
-		PO{Name: "quote empty", Input: "'()", Want: typ.List{typ.Symbol("quote"), typ.List(nil)}},
-		PO{Name: "quote list", Input: "'(1 2)", Want: typ.List{typ.Symbol("quote"), typ.List{typ.Int(1), typ.Int(2)}}},
-		PO{Name: "double quote", Input: "''a", Want: typ.List{typ.Symbol("quote"), typ.List{typ.Symbol("quote"), typ.Symbol("a")}}},
-		PO{Name: "triple quote", Input: "'''a", Want: typ.List{typ.Symbol("quote"), typ.List{typ.Symbol("quote"), typ.List{typ.Symbol("quote"), typ.Symbol("a")}}}},
-		PO{Name: "quote with space", Input: "' a", Want: typ.List{typ.Symbol("quote"), typ.Symbol("a")}},
-		PO{Name: "quote list spaced", Input: "' (1 2)", Want: typ.List{typ.Symbol("quote"), typ.List{typ.Int(1), typ.Int(2)}}},
-		PO{Name: "quote nested list", Input: "'((1) 2)", Want: typ.List{typ.Symbol("quote"), typ.List{typ.List{typ.Int(1)}, typ.Int(2)}}},
-		PO{Name: "quote in list", Input: "('a)", Want: typ.List{typ.List{typ.Symbol("quote"), typ.Symbol("a")}}},
-		PO{Name: "list quoted tail", Input: "(a 'b c)", Want: typ.List{typ.Symbol("a"), typ.List{typ.Symbol("quote"), typ.Symbol("b")}, typ.Symbol("c")}},
+		PO{Name: "quote sym", Input: "'a", Want: mklist(mksym("quote"), mksym("a"))},
+		PO{Name: "quote int", Input: "'1", Want: mklist(mksym("quote"), mkint(1))},
+		PO{Name: "quote string", Input: `'"hi"`, Want: mklist(mksym("quote"), mkstr("hi"))},
+		PO{Name: "quote true", Input: "'true", Want: mklist(mksym("quote"), mkbool(true))},
+		PO{Name: "quote keyword", Input: "':k", Want: mklist(mksym("quote"), mkkw("k"))},
+		PO{Name: "quote empty", Input: "'()", Want: mklist(mksym("quote"), mklist())},
+		PO{Name: "quote list", Input: "'(1 2)", Want: mklist(mksym("quote"), mklist(mkint(1), mkint(2)))},
+		PO{Name: "double quote", Input: "''a", Want: mklist(mksym("quote"), mklist(mksym("quote"), mksym("a")))},
+		PO{Name: "triple quote", Input: "'''a", Want: mklist(mksym("quote"), mklist(mksym("quote"), mklist(mksym("quote"), mksym("a"))))},
+		PO{Name: "quote with space", Input: "' a", Want: mklist(mksym("quote"), mksym("a"))},
+		PO{Name: "quote list spaced", Input: "' (1 2)", Want: mklist(mksym("quote"), mklist(mkint(1), mkint(2)))},
+		PO{Name: "quote nested list", Input: "'((1) 2)", Want: mklist(mksym("quote"), mklist(mklist(mkint(1)), mkint(2)))},
+		PO{Name: "quote in list", Input: "('a)", Want: mklist(mklist(mksym("quote"), mksym("a")))},
+		PO{Name: "list quoted tail", Input: "(a 'b c)", Want: mklist(mksym("a"), mklist(mksym("quote"), mksym("b")), mksym("c"))},
 	)
 }
 
@@ -141,14 +167,14 @@ func TestParseAll(t *testing.T) {
 	a.RunCases("parse all", checkAll,
 		PA{Name: "empty", Input: "", Want: nil},
 		PA{Name: "blank", Input: "   \n\t  ", Want: nil},
-		PA{Name: "one int", Input: "1", Want: []any{typ.Int(1)}},
-		PA{Name: "two ints", Input: "1 2", Want: []any{typ.Int(1), typ.Int(2)}},
-		PA{Name: "newlines", Input: "1\n2\n3", Want: []any{typ.Int(1), typ.Int(2), typ.Int(3)}},
-		PA{Name: "mixed", Input: `foo 1 "a" :k true`, Want: []any{typ.Symbol("foo"), typ.Int(1), typ.String("a"), typ.Keyword("k"), typ.Bool(true)}},
-		PA{Name: "two lists", Input: "(1) (2)", Want: []any{typ.List{typ.Int(1)}, typ.List{typ.Int(2)}}},
-		PA{Name: "list and atom", Input: "(1 2) 3 'a", Want: []any{typ.List{typ.Int(1), typ.Int(2)}, typ.Int(3), typ.List{typ.Symbol("quote"), typ.Symbol("a")}}},
-		PA{Name: "quotes", Input: "'a 'b", Want: []any{typ.List{typ.Symbol("quote"), typ.Symbol("a")}, typ.List{typ.Symbol("quote"), typ.Symbol("b")}}},
-		PA{Name: "nested lists", Input: "((1) (2)) ((3))", Want: []any{typ.List{typ.List{typ.Int(1)}, typ.List{typ.Int(2)}}, typ.List{typ.List{typ.Int(3)}}}},
+		PA{Name: "one int", Input: "1", Want: []any{mkint(1)}},
+		PA{Name: "two ints", Input: "1 2", Want: []any{mkint(1), mkint(2)}},
+		PA{Name: "newlines", Input: "1\n2\n3", Want: []any{mkint(1), mkint(2), mkint(3)}},
+		PA{Name: "mixed", Input: `foo 1 "a" :k true`, Want: []any{mksym("foo"), mkint(1), mkstr("a"), mkkw("k"), mkbool(true)}},
+		PA{Name: "two lists", Input: "(1) (2)", Want: []any{mklist(mkint(1)), mklist(mkint(2))}},
+		PA{Name: "list and atom", Input: "(1 2) 3 'a", Want: []any{mklist(mkint(1), mkint(2)), mkint(3), mklist(mksym("quote"), mksym("a"))}},
+		PA{Name: "quotes", Input: "'a 'b", Want: []any{mklist(mksym("quote"), mksym("a")), mklist(mksym("quote"), mksym("b"))}},
+		PA{Name: "nested lists", Input: "((1) (2)) ((3))", Want: []any{mklist(mklist(mkint(1)), mklist(mkint(2))), mklist(mklist(mkint(3)))}},
 	)
 }
 
@@ -179,7 +205,7 @@ func TestQuoteEqualsExplicit(t *testing.T) {
 		a.NoError(err1)
 		explicit, err2 := harp.ParseOne(src(pair[1]))
 		a.NoError(err2)
-		a.Equal(quoted, explicit)
+		a.Equal(stripLoc(quoted), stripLoc(explicit))
 	}
 }
 
@@ -210,7 +236,7 @@ func TestReadStrReader(t *testing.T) {
 			a.Fatal("unexpected Done")
 		}
 		v := a.Must(r.ReadForm())
-		a.Equal(v, typ.Int(42))
+		a.Equal(stripLoc(v), mkint(42))
 		if !r.Done() {
 			a.Fatal("expected Done after read")
 		}
@@ -226,14 +252,14 @@ func TestReadStrReader(t *testing.T) {
 			a.Fatalf("rest len = %d, want 3", l)
 		}
 		v1 := a.Must(r.ReadForm())
-		a.Equal(v1, typ.Int(1))
+		a.Equal(stripLoc(v1), mkint(1))
 		if l := len(r.Rest()); l != 2 {
 			a.Fatalf("rest len = %d, want 2", l)
 		}
 		v2 := a.Must(r.ReadForm())
-		a.Equal(v2, typ.Int(2))
+		a.Equal(stripLoc(v2), mkint(2))
 		v3 := a.Must(r.ReadForm())
-		a.Equal(v3, typ.Int(3))
+		a.Equal(stripLoc(v3), mkint(3))
 		if !r.Done() {
 			a.Fatal("expected Done")
 		}
@@ -255,7 +281,7 @@ func TestReadStrReader(t *testing.T) {
 			a.Fatalf("peek = %q, want %q", p2.Text(), "2")
 		}
 		v := a.Must(r.ReadForm())
-		a.Equal(v, typ.Int(2))
+		a.Equal(stripLoc(v), mkint(2))
 		if !r.Done() {
 			a.Fatal("expected Done")
 		}
@@ -269,7 +295,7 @@ func TestReadStrReader(t *testing.T) {
 	a.Run("reader sees tokens", func(a assert.A) {
 		r := a.Must(harp.ReadSource(src("(a 'b)")))
 		v := a.Must(r.ReadForm())
-		a.Equal(v, typ.List{typ.Symbol("a"), typ.List{typ.Symbol("quote"), typ.Symbol("b")}})
+		a.Equal(stripLoc(v), mklist(mksym("a"), mklist(mksym("quote"), mksym("b"))))
 	})
 
 	a.Run("error contains shape", func(a assert.A) {

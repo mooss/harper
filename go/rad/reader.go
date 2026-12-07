@@ -15,8 +15,8 @@ type Reader[K comparable, V any] struct {
 	pos int
 	// table holds the compiled readtable driving the read methods.
 	table *ReadTable[K, V]
-	// scratch accumulates the forms of the sequence currently being read.
-	scratch []V
+	// scratch accumulates the Nodes of the sequence currently being read.
+	scratch []core.Node[V]
 }
 
 ///////////////////////
@@ -75,66 +75,70 @@ func (r *Reader[K, V]) Where() core.Loc {
 /////////////////////
 // Reading methods //
 
-// ReadAll consumes all input and returns its forms.
-func (r *Reader[K, V]) ReadAll() ([]V, error) {
-	var forms []V
+// ReadAll consumes all input and returns its Nodes.
+func (r *Reader[K, V]) ReadAll() ([]core.Node[V], error) {
+	var nodes []core.Node[V]
 	for {
-		form, err := r.ReadForm()
+		node, err := r.ReadForm()
 		if err == Stop {
-			return forms, nil
+			return nodes, nil
 		}
 		if err != nil {
 			return nil, err
 		}
-		forms = append(forms, form)
+		nodes = append(nodes, node)
 	}
 }
 
 // ReadForm reads the next form, skipping tokens whose handlers return ErrSkip.
-func (r *Reader[K, V]) ReadForm() (V, error) {
+func (r *Reader[K, V]) ReadForm() (core.Node[V], error) {
 	for {
 		if r.Done() {
-			var zero V
-			return zero, Stop
+			return core.Node[V]{}, Stop
 		}
-		form, err := r.readOne()
+		node, err := r.readOne()
 		if err == Skip {
 			continue
 		}
-		return form, err
+		return node, err
 	}
 }
 
-// ReadDelimited reads forms up to and including the expected closing token.
-func (r *Reader[K, V]) ReadDelimited(closeKind K, closeText string) ([]V, error) {
+// ReadDelimited reads Nodes up to and including the expected closing token,
+// returning the collected children together with the closer token location.
+func (r *Reader[K, V]) ReadDelimited(
+	openLoc core.Loc, closeKind K, closeText string,
+) ([]core.Node[V], core.Loc, error) {
 	base := len(r.scratch)
 	for {
 		if r.Done() {
 			r.discardScratch(base)
-			return nil, r.ErrAt(r.Where(), "unbalanced expression (missing %q)", closeText)
+			msg := "unbalanced expression (missing %q)"
+			span := openLoc.Join(r.Where())
+			return nil, core.Loc{}, r.ErrAt(span, msg, closeText)
 		}
 		tok := r.tokens[r.pos]
 		if tok.Type == closeKind && tok.Text() == closeText {
 			r.pos++
 			count := len(r.scratch) - base
 			if count == 0 {
-				r.scratch = r.scratch[:base]
-				return nil, nil
+				r.discardScratch(base)
+				return nil, tok.Loc, nil
 			}
-			forms := make([]V, count)
-			copy(forms, r.scratch[base:])
+			nodes := make([]core.Node[V], count)
+			copy(nodes, r.scratch[base:])
 			r.discardScratch(base)
-			return forms, nil
+			return nodes, tok.Loc, nil
 		}
-		form, err := r.readOne()
+		node, err := r.readOne()
 		if err == Skip {
 			continue
 		}
 		if err != nil {
 			r.discardScratch(base)
-			return nil, err
+			return nil, core.Loc{}, err
 		}
-		r.scratch = append(r.scratch, form)
+		r.scratch = append(r.scratch, node)
 	}
 }
 
@@ -145,7 +149,7 @@ func (r *Reader[K, V]) discardScratch(base int) {
 }
 
 // readOne consumes the next token and applies the handler registered for it.
-func (r *Reader[K, V]) readOne() (V, error) {
+func (r *Reader[K, V]) readOne() (core.Node[V], error) {
 	tok := r.tokens[r.pos]
 	r.pos++
 	entry := r.table.dispatch[tok.Type]
@@ -159,10 +163,9 @@ func (r *Reader[K, V]) readOne() (V, error) {
 			return entry.fallback.read(r, tok)
 		}
 		if entry.unexpected != "" {
-			var zero V
-			return zero, r.ErrAt(tok.Loc, "unexpected %s %q", entry.unexpected, tok.Text())
+			err := r.ErrAt(tok.Loc, "unexpected %s %q", entry.unexpected, tok.Text())
+			return core.Node[V]{}, err
 		}
 	}
-	var zero V
-	return zero, r.ErrAt(tok.Loc, "unexpected token %q", tok.Text())
+	return core.Node[V]{}, r.ErrAt(tok.Loc, "unexpected token %q", tok.Text())
 }

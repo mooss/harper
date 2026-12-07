@@ -42,7 +42,7 @@ type Production[K comparable, V any] struct {
 	// close is the closing delimiter for sequences.
 	close string
 	// read consumes the reader and the triggering token to build a value.
-	read func(*Reader[K, V], core.Token[K]) (V, error)
+	read func(*Reader[K, V], core.Token[K]) (core.Node[V], error)
 	// validationErr records a construction error to be surfaced at compile time.
 	validationErr error
 }
@@ -97,9 +97,8 @@ func (prod Production[K, V]) CompileInto(table *ReadTable[K, V]) error {
 	if prod.op == opSequence && prod.trigger != prod.close {
 		closeHandler := handler[K, V]{
 			op: opClosing,
-			read: func(r *Reader[K, V], tok core.Token[K]) (V, error) {
-				var zero V
-				return zero, r.ErrAt(tok.Loc, "unexpected closing %q", tok.Text())
+			read: func(r *Reader[K, V], tok core.Token[K]) (core.Node[V], error) {
+				return core.Node[V]{}, r.ErrAt(tok.Loc, "unexpected closing %q", tok.Text())
 			},
 		}
 		if err := entry.register(prod.kind, prod.close, closeHandler); err != nil {
@@ -142,45 +141,44 @@ func Atom[K comparable, V any](kind K, convert func(core.Token[K]) (V, error)) P
 	if convert == nil {
 		prod.validationErr = errors.New("rad: nil atom converter")
 	}
-	prod.read = func(r *Reader[K, V], tok core.Token[K]) (V, error) {
+	prod.read = func(r *Reader[K, V], tok core.Token[K]) (core.Node[V], error) {
 		v, err := convert(tok)
 		if err != nil {
-			var zero V
-			return zero, r.ErrAt(tok.Loc, "%w", err)
+			return core.Node[V]{}, r.ErrAt(tok.Loc, "%w", err)
 		}
-		return v, nil
+		return core.Node[V]{Value: v, Loc: tok.Loc}, nil
 	}
 	return prod
 }
 
 // Sequence defines a variable-length delimited sequence.
 func Sequence[K comparable, V any](
-	kind K, opener, closer string, build func([]V) (V, error),
+	kind K, opener, closer string, build func([]core.Node[V]) (V, error),
 ) Production[K, V] {
 	prod := Production[K, V]{op: opSequence, kind: kind, trigger: opener, close: closer}
 	if build == nil {
 		prod.validationErr = errors.New("rad: nil sequence builder")
 	}
-	prod.read = func(r *Reader[K, V], _ core.Token[K]) (V, error) {
-		var zero V
-		forms, err := r.ReadDelimited(kind, closer)
+	prod.read = func(r *Reader[K, V], tok core.Token[K]) (core.Node[V], error) {
+		forms, closing, err := r.ReadDelimited(tok.Loc, kind, closer)
 		if err != nil {
-			return zero, err
+			return core.Node[V]{}, err
 		}
+		span := tok.Loc.Join(closing)
 		v, err := build(forms)
 		if err != nil {
-			return zero, r.ErrAt(r.Where(), "%w", err)
+			return core.Node[V]{}, r.ErrAt(span, "%w", err)
 		}
-		return v, nil
+		return core.Node[V]{Value: v, Loc: span}, nil
 	}
 	return prod
 }
 
 // Table defines a delimited table whose element count must be divisible by arity.
 func Table[K comparable, V any](
-	kind K, opener, closer string, arity int, build func([]V) (V, error),
+	kind K, opener, closer string, arity int, build func([]core.Node[V]) (V, error),
 ) Production[K, V] {
-	prod := Sequence(kind, opener, closer, func(forms []V) (V, error) {
+	prod := Sequence(kind, opener, closer, func(forms []core.Node[V]) (V, error) {
 		if len(forms)%arity != 0 {
 			var zero V
 			return zero, fmt.Errorf(
@@ -198,31 +196,34 @@ func Table[K comparable, V any](
 }
 
 // Prefix defines a sigil that expands the following form.
-func Prefix[K comparable, V any](kind K, sigil string, expand func(V) (V, error)) Production[K, V] {
+func Prefix[K comparable, V any](
+	kind K, sigil string, expand func(core.Token[K], core.Node[V]) (V, error),
+) Production[K, V] {
 	prod := Production[K, V]{op: opPrefix, kind: kind, trigger: sigil}
 	if expand == nil {
 		prod.validationErr = errors.New("rad: nil prefix expander")
 	}
-	prod.read = func(r *Reader[K, V], tok core.Token[K]) (V, error) {
-		var zero V
+	prod.read = func(r *Reader[K, V], tok core.Token[K]) (core.Node[V], error) {
 		form, err := r.ReadForm()
 		if err == Stop { //nolint:errorlint
-			return zero, r.ErrAt(tok.Loc, "dangling prefix %q (missing form)", tok.Text())
+			return core.Node[V]{}, r.ErrAt(tok.Loc, "dangling prefix %q (missing form)", tok.Text())
 		}
 		if err != nil {
-			return zero, err
+			return core.Node[V]{}, err
 		}
-		v, err := expand(form)
+
+		here := tok.Loc.Join(form.Loc)
+		v, err := expand(tok, form)
 		if err != nil {
-			return zero, r.ErrAt(r.Where(), "%w", err)
+			return core.Node[V]{}, r.ErrAt(here, "%w", err)
 		}
-		return v, nil
+		return core.Node[V]{Value: v, Loc: here}, nil
 	}
 	return prod
 }
 
 // MacroFunc reads a form using the reader and the token that triggered the macro.
-type MacroFunc[K comparable, V any] func(*Reader[K, V], core.Token[K]) (V, error)
+type MacroFunc[K comparable, V any] func(*Reader[K, V], core.Token[K]) (core.Node[V], error)
 
 // Macro defines a first-class reader macro for a kind and optional text trigger.
 func Macro[K comparable, V any](
@@ -244,7 +245,7 @@ type handler[K comparable, V any] struct {
 	// op is the production operation performed by this handler.
 	op prodOp
 	// read consumes the reader and the triggering token to build a value.
-	read func(*Reader[K, V], core.Token[K]) (V, error)
+	read func(*Reader[K, V], core.Token[K]) (core.Node[V], error)
 }
 
 // kindDispatcher groups the handlers registered for a single token kind.

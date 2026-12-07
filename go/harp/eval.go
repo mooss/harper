@@ -1,60 +1,61 @@
 package harp
 
 import (
-	"errors"
-	"fmt"
-
 	"github.com/mooss/bagend/go/damn"
 	"github.com/mooss/bagend/go/fun/eager/lie"
+	"github.com/mooss/harper/go/core"
 	"github.com/mooss/harper/go/harp/typ"
 	"github.com/mooss/harper/go/lib"
 )
 
-// Eval evaluates a Harp value in the given environment, returning the result.
+// Eval evaluates a Harp node in the given environment, returning the result.
+// The input is syntax objects (value + location), the output is bare values (any).
 //
 //revive:disable:cyclomatic
-func Eval(ast any, envr *typ.Env) (any, error) {
-	switch node := ast.(type) {
+func Eval(node typ.Syntax, envr *typ.Env) (any, error) {
+	switch val := node.Value.(type) {
 	case typ.Bool, typ.Int, typ.Keyword, typ.String:
-		return node, nil
+		return val, nil
 	case typ.Builtin, typ.Closure, typ.Special:
-		return nil, fmt.Errorf("cannot evaluate %#q", damn.Must(Repr(node)))
+		return nil, node.Loc.FmtDiag("cannot evaluate %#q", damn.Must(Repr(val)))
 	case typ.List:
-		if len(node) == 0 {
-			return nil, errors.New("cannot evaluate the empty list")
+		if len(val) == 0 {
+			return nil, node.Loc.NewDiag("cannot evaluate the empty list")
 		}
-		op, err := Eval(node[0], envr)
+		op, err := Eval(val[0], envr)
 		if err != nil {
 			return nil, err
 		}
 
 		switch op := op.(type) {
 		case typ.Builtin:
-			return evalFun(envr, op, node[1:])
+			return evalFun(envr, op, val[1:], val[0].Loc)
 		case typ.Closure:
-			return evalFun(envr, op, node[1:])
+			return evalFun(envr, op, val[1:], val[0].Loc)
 		case typ.Special:
-			return op(envr, node[1:]...)
+			return val[0].Loc.Wrap2(op(envr, val[1:]...))
 		default:
-			return nil, lib.Expected("callable", op)
+			return nil, val[0].Loc.Wrap(lib.Expected("callable", op))
 		}
 	case typ.Symbol:
-		return envr.Need(string(node))
+		return node.Loc.Wrap2(envr.Need(string(val)))
 	default:
 	}
-	return nil, fmt.Errorf("cannot evaluate %T (unknown type)", ast)
+	return nil, node.Loc.FmtDiag("cannot evaluate %T (unknown type)", node.Value)
 }
 
-func evalFun(envr *typ.Env, fn func(...any) (any, error), args []any) (any, error) {
+func evalFun(
+	envr *typ.Env, fn func(...any) (any, error), args []typ.Syntax, loc core.Loc,
+) (any, error) {
 	evald, err := EvalArgs(envr, args...)
 	if err != nil {
 		return nil, err
 	}
-	return fn(evald...)
+	return loc.Wrap2(fn(evald...))
 }
 
 // EvalArgs evaluates all its arguments in order, returning them as a slice.
 // The first error encountered triggers a short-circuit and is returned as an error.
-func EvalArgs(envr *typ.Env, args ...any) ([]any, error) {
-	return lie.MapE(func(arg any) (any, error) { return Eval(arg, envr) }, args)
+func EvalArgs(envr *typ.Env, args ...typ.Syntax) ([]any, error) {
+	return lie.MapE(func(arg typ.Syntax) (any, error) { return Eval(arg, envr) }, args)
 }

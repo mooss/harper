@@ -18,19 +18,19 @@ func (s *ReadTable[K, V]) NewReader(tokens []core.Token[K]) *Reader[K, V] {
 }
 
 // ParseAll reads all forms from tokens.
-func (s *ReadTable[K, V]) ParseAll(tokens []core.Token[K]) ([]V, error) {
+func (s *ReadTable[K, V]) ParseAll(tokens []core.Token[K]) ([]core.Node[V], error) {
 	return s.NewReader(tokens).ReadAll()
 }
 
 // ParseOne reads exactly one form and rejects leftover input.
-func (s *ReadTable[K, V]) ParseOne(tokens []core.Token[K]) (V, error) {
+func (s *ReadTable[K, V]) ParseOne(tokens []core.Token[K]) (core.Node[V], error) {
 	r := s.NewReader(tokens)
 	form, err := r.ReadForm()
 	if err != nil {
 		return form, err
 	}
 	if !r.Done() {
-		var zero V
+		var zero core.Node[V]
 		return zero, fmt.Errorf("reader: leftover tokens remain: %v", r.Rest())
 	}
 	return form, nil

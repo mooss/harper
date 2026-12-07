@@ -156,8 +156,7 @@ func (tr testResult) errMsg() string {
 	if tr.err == nil {
 		return ""
 	}
-	//nolint:errorlint
-	if err, isDiag := tr.err.(*core.Diag); isDiag {
+	if err, isDiag := errors.AsType[*core.Diag](tr.err); isDiag {
 		if tr.errBehavior == wantLocErr {
 			return err.Loc.Position() + " " + err.Err.Error()
 		}

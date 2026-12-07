@@ -87,13 +87,13 @@ r
 (fun (a 1) a)
 ; =>err expected typ.Symbol, got typ.Int (1)
 (fun (a b &) 1)
-; =>err invalid & in fun params, must be right before the last symbol
+; =>err invalid `&` in fun params, should be just before the last symbol
 (fun (&) 1)
-; =>err invalid & in fun params, must be right before the last symbol
+; =>err invalid `&` in fun params, should be just before the last symbol
 (fun (a & b c) 1)
-; =>err invalid & in fun params, must be right before the last symbol
+; =>err invalid `&` in fun params, should be just before the last symbol
 (fun (& a b) 1)
-; =>err invalid & in fun params, must be right before the last symbol
+; =>err invalid `&` in fun params, should be just before the last symbol
 (fun (a & 2) a)
 ; =>err expected typ.Symbol, got typ.Int (2)
 (fun (x) 1 2)

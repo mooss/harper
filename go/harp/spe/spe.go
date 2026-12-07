@@ -5,24 +5,17 @@ import (
 	"github.com/mooss/harper/go/lib"
 )
 
-func IE[A, R any](fn func(*typ.Env, A) (R, error)) typ.Special {
-	return func(env *typ.Env, args ...any) (any, error) {
-		a, err := lib.As1[A](args)
-		if err != nil {
-			return nil, err
-		}
-
-		return fn(env, a)
-	}
+// unpack asserts that the node's value is of type A and wraps failure in a located Diag.
+func unpack[A any](node typ.Syntax) (A, error) {
+	return node.Loc.Wrap2(lib.As[A](node.Value))
 }
 
-func IIE[A, B, R any](fn func(*typ.Env, A, B) (R, error)) typ.Special {
-	return func(env *typ.Env, args ...any) (any, error) {
-		a, b, err := lib.As2[A, B](args)
-		if err != nil {
+// IIE adapts a special form that receives two located arguments.
+func IIE[R any](fn func(*typ.Env, typ.Syntax, typ.Syntax) (R, error)) typ.Special {
+	return func(env *typ.Env, args ...typ.Syntax) (any, error) {
+		if err := lib.ExpectNArgs(2, args); err != nil {
 			return nil, err
 		}
-
-		return fn(env, a, b)
+		return fn(env, args[0], args[1])
 	}
 }

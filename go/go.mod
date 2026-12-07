@@ -2,7 +2,7 @@ module github.com/mooss/harper/go
 
 go 1.27.1
 
-require github.com/mooss/bagend v0.0.0-20261203123639-4d78dd3903fc
+require github.com/mooss/bagend v0.0.0-20261206082517-80fcfe0c3640
 
 require (
 	golang.org/x/sys v0.49.0 // indirect

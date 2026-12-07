@@ -20,6 +20,9 @@ func Repr(ast any) (string, error) {
 
 //revive:disable:cyclomatic
 func writeRepr(sb *strings.Builder, ast any) error {
+	if node, isNode := ast.(typ.Syntax); isNode {
+		return writeRepr(sb, node.Value)
+	}
 	switch node := ast.(type) {
 	case typ.Bool:
 		sb.WriteString(strconv.FormatBool(bool(node)))
@@ -46,8 +49,8 @@ func writeRepr(sb *strings.Builder, ast any) error {
 	return nil
 }
 
-func writeSliceRepr(
-	sb *strings.Builder, fun func(*strings.Builder, any) error, source []any, left, sep, right byte,
+func writeSliceRepr[T any](
+	sb *strings.Builder, fun func(*strings.Builder, any) error, source []T, left, sep, right byte,
 ) error {
 	sb.WriteByte(left)
 	for i, el := range source {
