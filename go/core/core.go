@@ -6,4 +6,5 @@ type Token[T any] struct {
 	Loc  Loc
 }
 
+// Text returns the source text covered by the token's location.
 func (tok Token[T]) Text() string { return tok.Loc.Text() }

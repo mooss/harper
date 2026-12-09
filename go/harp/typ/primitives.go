@@ -15,14 +15,14 @@ type Int int
 // Keyword is a Harp keyword, starting with a colon.
 type Keyword string
 
-// List is a Harp list holding located forms.
-type List []Syntax
+// List is a Harp list holding Harp values.
+type List []any
 
 // String is a Harp double-quoted string.
 type String string
 
 // Special is a Harp special form, evaluated with its raw (unevaluated) arguments.
-type Special func(*Env, ...Syntax) (any, error)
+type Special func(*Env, ...any) (any, error)
 
 // Symbol is a Harp symbol taking a value in an environment.
 type Symbol string

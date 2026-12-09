@@ -18,21 +18,28 @@ type PO = assert.Case[string, any]
 type PA = assert.Case[string, []any]
 
 // Node builders for location-free expectations.
-func mkint(n int) typ.Syntax                { return typ.Syntax{Value: typ.Int(n)} }
-func mkstr(s string) typ.Syntax             { return typ.Syntax{Value: typ.String(s)} }
-func mksym(s string) typ.Syntax             { return typ.Syntax{Value: typ.Symbol(s)} }
-func mkkw(s string) typ.Syntax              { return typ.Syntax{Value: typ.Keyword(s)} }
-func mkbool(b bool) typ.Syntax              { return typ.Syntax{Value: typ.Bool(b)} }
-func mklist(nodes ...typ.Syntax) typ.Syntax { return typ.Syntax{Value: typ.List(nodes)} }
+func mkint(n int) typ.Syntax         { return typ.Syntax{Value: typ.Int(n)} }
+func mkstr(s string) typ.Syntax      { return typ.Syntax{Value: typ.String(s)} }
+func mksym(s string) typ.Syntax      { return typ.Syntax{Value: typ.Symbol(s)} }
+func mkkw(s string) typ.Syntax       { return typ.Syntax{Value: typ.Keyword(s)} }
+func mkbool(b bool) typ.Syntax       { return typ.Syntax{Value: typ.Bool(b)} }
+func mklist(nodes ...any) typ.Syntax { return typ.Syntax{Value: typ.List(nodes)} }
 
 // stripLoc returns node with its location cleared and, recursively, the locations of nested list
 // elements, so parsed values can be compared against location-free expectations.
 func stripLoc(node typ.Syntax) typ.Syntax {
 	if list, isList := node.Value.(typ.List); isList {
-		node.Value = typ.List(lie.Map(stripLoc, list))
+		node.Value = typ.List(lie.Map(asLoclessSyntax, list))
 	}
 	node.Loc = core.Loc{}
 	return node
+}
+
+func asLoclessSyntax(node any) any {
+	if syn, isSyn := node.(typ.Syntax); isSyn {
+		return stripLoc(syn)
+	}
+	return typ.Syntax{Value: node}
 }
 
 // stripNodes strips the locations of every node in the slice.

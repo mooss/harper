@@ -135,8 +135,12 @@ func Compile[K comparable, V any](prods ...Production[K, V]) (*ReadTable[K, V], 
 /////////////////////////
 // Production builders //
 
+type takeOne[K comparable, V any] = func(core.Token[K]) (V, error)
+type takeAll[K comparable, V any] = func([]core.Node[V]) (V, error)
+type takePref[K comparable, V any] = func(core.Token[K], core.Node[V]) (V, error)
+
 // Atom defines a kind-level atom conversion.
-func Atom[K comparable, V any](kind K, convert func(core.Token[K]) (V, error)) Production[K, V] {
+func Atom[K comparable, V any](kind K, convert takeOne[K, V]) Production[K, V] {
 	prod := Production[K, V]{op: opAtom, kind: kind}
 	if convert == nil {
 		prod.validationErr = errors.New("rad: nil atom converter")
@@ -153,7 +157,7 @@ func Atom[K comparable, V any](kind K, convert func(core.Token[K]) (V, error)) P
 
 // Sequence defines a variable-length delimited sequence.
 func Sequence[K comparable, V any](
-	kind K, opener, closer string, build func([]core.Node[V]) (V, error),
+	kind K, opener, closer string, build takeAll[K, V],
 ) Production[K, V] {
 	prod := Production[K, V]{op: opSequence, kind: kind, trigger: opener, close: closer}
 	if build == nil {
@@ -176,9 +180,9 @@ func Sequence[K comparable, V any](
 
 // Table defines a delimited table whose element count must be divisible by arity.
 func Table[K comparable, V any](
-	kind K, opener, closer string, arity int, build func([]core.Node[V]) (V, error),
+	kind K, opener, closer string, arity int, build takeAll[K, V],
 ) Production[K, V] {
-	prod := Sequence(kind, opener, closer, func(forms []core.Node[V]) (V, error) {
+	builder := func(forms []core.Node[V]) (V, error) {
 		if len(forms)%arity != 0 {
 			var zero V
 			return zero, fmt.Errorf(
@@ -186,7 +190,9 @@ func Table[K comparable, V any](
 			)
 		}
 		return build(forms)
-	})
+	}
+	prod := Sequence(kind, opener, closer, builder)
+
 	if arity <= 0 {
 		prod.validationErr = fmt.Errorf("rad: invalid arity %d", arity)
 	} else if build == nil {
@@ -197,7 +203,7 @@ func Table[K comparable, V any](
 
 // Prefix defines a sigil that expands the following form.
 func Prefix[K comparable, V any](
-	kind K, sigil string, expand func(core.Token[K], core.Node[V]) (V, error),
+	kind K, sigil string, expand takePref[K, V],
 ) Production[K, V] {
 	prod := Production[K, V]{op: opPrefix, kind: kind, trigger: sigil}
 	if expand == nil {

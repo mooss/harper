@@ -90,3 +90,30 @@ func (l Loc) Wrap(err error) error {
 
 // Wrap2 wraps a result-error pair, ensuring a non-nil err is wrapped in a *Diag.
 func (l Loc) Wrap2[R any](res R, err error) (R, error) { return res, l.Wrap(err) }
+
+///////////////////////
+// LocLike and NoLoc //
+
+// LocLike is the high-level part of core.Loc's interface that creates errors.
+type LocLike interface {
+	FmtErr(string, ...any) error
+	NewErr(string) error
+	Wrap(error) error
+}
+
+// NoLoc is a fake core.Loc implementation that returns plain errors.
+type NoLoc struct{}
+
+// FmtErr formats a new plain error from a format string and arguments.
+func (NoLoc) FmtErr(format string, args ...any) error { return fmt.Errorf(format, args...) }
+
+// NewErr creates a new plain error from a message.
+func (NoLoc) NewErr(msg string) error { return errors.New(msg) }
+
+// Wrap returns err unchanged.
+func (NoLoc) Wrap(err error) error { return err }
+
+// Wrap2 returns a helper that wraps a result-error pair using wrapper.
+func Wrap2[R any, W interface{ Wrap(error) error }](wrapper W) func(res R, err error) (R, error) {
+	return func(res R, err error) (R, error) { return res, wrapper.Wrap(err) }
+}

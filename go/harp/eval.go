@@ -12,50 +12,59 @@ import (
 // The input is syntax objects (value + location), the output is bare values (any).
 //
 //revive:disable:cyclomatic
-func Eval(node typ.Syntax, envr *typ.Env) (any, error) {
-	switch val := node.Value.(type) {
+func Eval(node any, envr *typ.Env) (any, error) {
+	node, loc := typ.Valoc(node)
+	switch val := node.(type) {
 	case typ.Bool, typ.Int, typ.Keyword, typ.String:
 		return val, nil
 	case typ.Builtin, typ.Closure, typ.Special:
-		return nil, node.Loc.FmtErr("cannot evaluate %#q", damn.Must(Repr(val)))
+		return nil, loc.FmtErr("cannot evaluate %#q", damn.Must(Repr(val)))
 	case typ.List:
 		if len(val) == 0 {
-			return nil, node.Loc.NewErr("cannot evaluate the empty list")
+			return nil, loc.NewErr("cannot evaluate the empty list")
 		}
 		op, err := Eval(val[0], envr)
 		if err != nil {
 			return nil, err
 		}
 
+		var res any
+
 		switch op := op.(type) {
 		case typ.Builtin:
-			return evalFun(envr, op, val[1:], val[0].Loc)
+			res, err = evalFun(envr, op, val[1:])
 		case typ.Closure:
-			return evalFun(envr, op, val[1:], val[0].Loc)
+			res, err = evalFun(envr, op, val[1:])
 		case typ.Special:
-			return val[0].Loc.Wrap2(op(envr, val[1:]...))
+			res, err = op(envr, val[1:]...)
 		default:
-			return nil, val[0].Loc.Wrap(lib.Expected("callable", op))
+			err = lib.Expected("callable", op)
 		}
+
+		if err != nil {
+			_, opLoc := typ.Valoc(val[0])
+			return nil, opLoc.Wrap(err)
+		}
+		return res, nil
 	case typ.Symbol:
-		return node.Loc.Wrap2(envr.Need(string(val)))
+		return core.Wrap2[any](loc)(envr.Need(string(val)))
 	default:
 	}
-	return nil, node.Loc.FmtErr("cannot evaluate %T (unknown type)", node.Value)
+	return nil, loc.FmtErr("cannot evaluate %T (unknown type)", node)
 }
 
 func evalFun(
-	envr *typ.Env, fn func(...any) (any, error), args []typ.Syntax, loc core.Loc,
+	envr *typ.Env, fn func(...any) (any, error), args []any,
 ) (any, error) {
 	evald, err := EvalArgs(envr, args...)
 	if err != nil {
 		return nil, err
 	}
-	return loc.Wrap2(fn(evald...))
+	return fn(evald...)
 }
 
 // EvalArgs evaluates all its arguments in order, returning them as a slice.
 // The first error encountered triggers a short-circuit and is returned as an error.
-func EvalArgs(envr *typ.Env, args ...typ.Syntax) ([]any, error) {
-	return lie.MapE(func(arg typ.Syntax) (any, error) { return Eval(arg, envr) }, args)
+func EvalArgs(envr *typ.Env, args ...any) ([]any, error) {
+	return lie.MapE(func(arg any) (any, error) { return Eval(arg, envr) }, args)
 }

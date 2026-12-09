@@ -101,6 +101,11 @@ r
 (fun (x))
 ; =>err expected 2 args, got 1
 ((fun (x) (+ x bad-sym-xyz)) 1)
-; =>err symbol `bad-sym-xyz` not found
+; =>err@ 1:16 symbol `bad-sym-xyz` not found
+((fun (x) bad-sym-xyz) 1)
+; =>err@ 1:11 symbol `bad-sym-xyz` not found
 ((fun (x) (+ x 1)) "a")
 ; =>err expected typ.Int, got typ.String (a)
+(let (a 1 b) a)
+; The location of this error is not ideal (1:6 would be better) but that's good enough.
+; =>err@ 1:2 odd-numbered let bindings

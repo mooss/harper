@@ -6,6 +6,8 @@ import (
 	"strconv"
 
 	"github.com/mooss/bagend/go/damn"
+	"github.com/mooss/bagend/go/fun"
+	"github.com/mooss/bagend/go/fun/eager/lie"
 	"github.com/mooss/harper/go/core"
 	"github.com/mooss/harper/go/harp/typ"
 	"github.com/mooss/harper/go/lib"
@@ -60,7 +62,10 @@ func mkInt(tok Token) (any, error) {
 }
 
 // mkLst wraps a sequence of elements into a list.
-func mkLst(elements []typ.Syntax) (any, error) { return typ.List(elements), nil }
+func mkLst(elements []typ.Syntax) (any, error) {
+	// TODO: Provide a sequence in the rad API to avoid the double allocation.
+	return typ.List(lie.Map(fun.Erase, elements)), nil
+}
 
 // mkStr constructs a string from the given input token.
 func mkStr(tok Token) (any, error) {

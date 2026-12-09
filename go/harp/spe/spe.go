@@ -5,17 +5,24 @@ import (
 	"github.com/mooss/harper/go/lib"
 )
 
-// unpack asserts that the node's value is of type A and wraps failure in a located Diag.
-func unpack[A any](node typ.Syntax) (A, error) {
-	return node.Loc.Wrap2(lib.As[A](node.Value))
-}
+func unpack[A any](node any) (A, error) { return typ.Unpack[A](node) }
 
 // IIE adapts a special form that receives two located arguments.
-func IIE[R any](fn func(*typ.Env, typ.Syntax, typ.Syntax) (R, error)) typ.Special {
-	return func(env *typ.Env, args ...typ.Syntax) (any, error) {
+func IIE[A, B, R any](fn func(*typ.Env, A, B) (R, error)) typ.Special {
+	return func(env *typ.Env, args ...any) (any, error) {
 		if err := lib.ExpectNArgs(2, args); err != nil {
 			return nil, err
 		}
-		return fn(env, args[0], args[1])
+
+		a, err := unpack[A](args[0])
+		if err != nil {
+			return nil, err
+		}
+		b, err := unpack[B](args[1])
+		if err != nil {
+			return nil, err
+		}
+
+		return fn(env, a, b)
 	}
 }
