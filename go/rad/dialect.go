@@ -156,6 +156,7 @@ func Atom[K comparable, V any](kind K, convert takeOne[K, V]) Production[K, V] {
 }
 
 // Sequence defines a variable-length delimited sequence.
+// The slice given to build is only valid for the duration of build and must be copied if retained.
 func Sequence[K comparable, V any](
 	kind K, opener, closer string, build takeAll[K, V],
 ) Production[K, V] {
@@ -179,6 +180,7 @@ func Sequence[K comparable, V any](
 }
 
 // Table defines a delimited table whose element count must be divisible by arity.
+// The slice given to build is only valid for the duration of build and must be copied if retained.
 func Table[K comparable, V any](
 	kind K, opener, closer string, arity int, build takeAll[K, V],
 ) Production[K, V] {

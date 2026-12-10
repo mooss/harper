@@ -104,8 +104,10 @@ func (r *Reader[K, V]) ReadForm() (core.Node[V], error) {
 	}
 }
 
-// ReadDelimited reads Nodes up to and including the expected closing token,
-// returning the collected children together with the closer token location.
+// ReadDelimited reads Nodes up to and including the expected closing token, returning the collected
+// children together with the closer token location.
+// The slice result is only valid until the next call to ReadDelimited and must be copied if
+// retained.
 func (r *Reader[K, V]) ReadDelimited(
 	openLoc core.Loc, closeKind K, closeText string,
 ) ([]core.Node[V], core.Loc, error) {
@@ -125,8 +127,7 @@ func (r *Reader[K, V]) ReadDelimited(
 				r.discardScratch(base)
 				return nil, tok.Loc, nil
 			}
-			nodes := make([]core.Node[V], count)
-			copy(nodes, r.scratch[base:])
+			nodes := r.scratch[base:len(r.scratch):len(r.scratch)]
 			r.discardScratch(base)
 			return nodes, tok.Loc, nil
 		}
@@ -144,7 +145,6 @@ func (r *Reader[K, V]) ReadDelimited(
 
 // discardScratch drops the forms accumulated since base, clearing them for reuse.
 func (r *Reader[K, V]) discardScratch(base int) {
-	clear(r.scratch[base:])
 	r.scratch = r.scratch[:base]
 }
 

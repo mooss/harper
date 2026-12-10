@@ -63,7 +63,6 @@ func mkInt(tok Token) (any, error) {
 
 // mkLst wraps a sequence of elements into a list.
 func mkLst(elements []typ.Syntax) (any, error) {
-	// TODO: Provide a sequence in the rad API to avoid the double allocation.
 	return typ.List(lie.Map(fun.Erase, elements)), nil
 }
 
