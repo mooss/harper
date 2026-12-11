@@ -1,4 +1,7 @@
-; The if special form: truthiness, branch selection and laziness.
+; If tests: truthiness, branching and laziness.
+
+;;;;;;;;;;;;;;;
+;; Valid ifs ;;
 
 ; false is the only falsy value, everything else is truthy.
 (if true 1 2)
@@ -36,7 +39,7 @@
 (if false 1 (if true 2 3))
 ; => 2
 
-; Bare if reprs as a special form.
+; Bare if reprs as a builtin special form.
 if
 ; => <builtin special form>
 
@@ -52,7 +55,7 @@ if
 (if true 1 2 3)
 ; =>err@ 2:2 expected 2 or 3 args, got 4
 
-; Errors unrelated to if, occurring inside its branches.
+; Errors unrelated to if, but occurring inside its branches.
 (if false 1 (/ 1 0))
 ; =>err@ 3:14 division by zero
 (if true ((fun (x) x) 1 2) 3)

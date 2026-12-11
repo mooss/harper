@@ -1,4 +1,4 @@
-; Lexical errors: tokenizer rejects bad starts, unterminated strings and bad boundaries.
+; Syntax tests: lexer rejects invalid tokens and bad boundaries.
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Invalid token start ;;
@@ -91,3 +91,11 @@ foo'bar
 (foo
   123abc)
 ; =>err@ 3:3 syntax: invalid token boundary at `123a`: 'a' is not a boundary character
+
+; A lexer failure inside a quoted list points at the bad token, not the quote.
+'#
+; =>err@ 3:2 syntax: invalid token start at `#`
+
+; An unterminated string inside a list reports the string token's position.
+(foo "bar
+; =>err@ 3:6 syntax: unbalanced double quote at `"bar`

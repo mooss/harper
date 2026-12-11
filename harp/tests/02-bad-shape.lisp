@@ -1,5 +1,4 @@
-; Reader errors defined in rad/reader.go, triggered through Harp syntax.
-; Each form below fails in the reader (before evaluation).
+; Shape tests: reader errors for malformed forms.
 
 ; Unexpected closing delimiter: ")" is a close with no matching open.
 )

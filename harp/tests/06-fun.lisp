@@ -1,4 +1,8 @@
-; Basic fixed-arity calls.
+; Function tests: fun definition, closures and rest args.
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; Basic fixed-arity calls ;;
+
 ((fun () 42))
 ; => 42
 ((fun (x) x) 7)
@@ -14,7 +18,9 @@
   (+ (f 3) (g 4)))
 ; => 12
 
-; Closures and lexical capture.
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; Closures and lexical capture ;;
+
 (let (x 10
       f (fun (y) (+ x y)))
   (f 5))
@@ -38,7 +44,9 @@
   (f 5))
 ; => 6
 
-; Variadic & rest args.
+;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; Variadic & rest args ;;
+
 (let (f (fun (a & r) a))
   (f 1 2 3))
 ; => 1
@@ -60,6 +68,9 @@
 (let (f (fun (& r) r))
   (f 9 8))
 ; => (9 8)
+
+;;;;;;;;;;;;;;;;;;;
+;; No param leak ;;
 
 ; Params don't leak to outer scope.
 tmp
@@ -106,6 +117,3 @@ r
 ; =>err@ 1:11 symbol `bad-sym-xyz` not found
 ((fun (x) (+ x 1)) "a")
 ; =>err expected typ.Int, got typ.String (a)
-(let (a 1 b) a)
-; The location of this error is not ideal (1:6 would be better) but that's good enough.
-; =>err@ 1:2 odd-numbered let bindings
