@@ -67,6 +67,7 @@ Division by zero panics.
 | `(fun (param ...) body)`        | Harp function capturing current environment        |
 | `(fun (param ... & rest) body)` | Variadic Harp function, extra args bound in `rest` |
 | `(if cond then else?)`          | Evaluate `then` if truthy, else `else` or void     |
+| `(do action ...)`               | Evaluate actions in order, value of last           |
 
 Only `false` is falsy, everything else is truthy.
 
