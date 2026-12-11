@@ -8,7 +8,7 @@ type Signature = func(...any) (any, error)
 // without intermediate allocations.
 // minargs is the minimum required amount of arguments, which should never be less than one or it
 // will crash.
-func Fold[S ~Signature, A any](fn func(A, A) A, minargs int) S {
+func Fold[A any](fn func(A, A) A, minargs int) Signature {
 	return func(args ...any) (any, error) {
 		if err := lib.ExpectAtLeastNArgs(minargs, args); err != nil {
 			return nil, err
@@ -34,7 +34,7 @@ func Fold[S ~Signature, A any](fn func(A, A) A, minargs int) S {
 // arguments without intermediate allocations.
 // minargs is the minimum required amount of arguments, which should never be less than one or it
 // will crash.
-func FoldE[S ~Signature, A any](fn func(A, A) (A, error), minargs int) S {
+func FoldE[A any](fn func(A, A) (A, error), minargs int) Signature {
 	return func(args ...any) (any, error) {
 		if err := lib.ExpectAtLeastNArgs(minargs, args); err != nil {
 			return nil, err
@@ -59,9 +59,9 @@ func FoldE[S ~Signature, A any](fn func(A, A) (A, error), minargs int) S {
 	}
 }
 
-func UnaryOrFold[S ~Signature, A any](unary func(A) A, binary func(A, A) A, minargs int) S {
-	fold := Fold[S](binary, minargs)
-	single := I[S](unary)
+func UnaryOrFold[A any](unary func(A) A, binary func(A, A) A, minargs int) Signature {
+	fold := Fold(binary, minargs)
+	single := I(unary)
 	return func(args ...any) (any, error) {
 		if len(args) == 1 {
 			return single(args...)
@@ -70,7 +70,7 @@ func UnaryOrFold[S ~Signature, A any](unary func(A) A, binary func(A, A) A, mina
 	}
 }
 
-func I[S ~Signature, A, R any](fun func(A) R) S {
+func I[A, R any](fun func(A) R) Signature {
 	return func(args ...any) (any, error) {
 		a, err := lib.As1[A](args)
 		if err != nil {
@@ -81,7 +81,7 @@ func I[S ~Signature, A, R any](fun func(A) R) S {
 	}
 }
 
-func II[S ~Signature, A, B, R any](fun func(A, B) R) S {
+func II[A, B, R any](fun func(A, B) R) Signature {
 	return func(args ...any) (any, error) {
 		a, b, err := lib.As2[A, B](args)
 		if err != nil {

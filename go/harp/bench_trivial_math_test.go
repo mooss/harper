@@ -23,7 +23,7 @@ func BenchmarkPlusDirect(b *testing.B) {
 
 // Current representation path: folding binary add.
 func BenchmarkPlusBuiltin(b *testing.B) {
-	plus := fun.Fold[typ.Builtin](math.Add[typ.Int], 1)
+	plus := fun.Fold(math.Add[typ.Int], 1)
 	args := []any{typ.Int(1), typ.Int(2)}
 	b.ReportAllocs()
 	for b.Loop() {
@@ -34,7 +34,7 @@ func BenchmarkPlusBuiltin(b *testing.B) {
 
 // Comparison operators go through fun.II.
 func BenchmarkLtBuiltin(b *testing.B) {
-	lt := fun.II[typ.Builtin](math.Lt[typ.Int, typ.Bool])
+	lt := fun.II(math.Lt[typ.Int, typ.Bool])
 	args := []any{typ.Int(1), typ.Int(2)}
 	b.ReportAllocs()
 	for b.Loop() {
@@ -63,11 +63,11 @@ func BenchmarkEnvGetNested(b *testing.B) {
 func BenchmarkPlusViaEnv(b *testing.B) {
 	envr := env.MkEnv()
 	val, _ := envr.Need("+")
-	plus := val.(typ.Builtin) //nolint:revive
+	plus := val.(typ.Fun) //nolint:revive
 	args := []any{typ.Int(1), typ.Int(2)}
 	b.ReportAllocs()
 	for b.Loop() {
-		r, _ := plus(args...)
+		r, _ := plus.Impl(args...)
 		sink = r
 	}
 }

@@ -19,7 +19,7 @@ func Fun(envr *typ.Env, paramlist typ.List, body any) (any, error) {
 
 	amperpos := slices.Index(symlist, typ.Symbol("&"))
 	if amperpos < 0 {
-		return typ.Closure(mkFixedClosure(envr, symlist, body)), nil
+		return typ.NewHarpFun(mkFixedClosure(envr, symlist, body)), nil
 	}
 	if amperpos != len(symlist)-2 {
 		msg := "invalid `&` in fun params, should be just before the last symbol"
@@ -28,7 +28,7 @@ func Fun(envr *typ.Env, paramlist typ.List, body any) (any, error) {
 	}
 
 	rest := string(symlist[amperpos+1])
-	return typ.Closure(mkVariadicClosure(envr, symlist[:amperpos], rest, body)), nil
+	return typ.NewHarpFun(mkVariadicClosure(envr, symlist[:amperpos], rest, body)), nil
 }
 
 // mkFixedClosure returns a closure binding exactly len(symlist) arguments to the given symbols.

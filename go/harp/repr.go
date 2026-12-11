@@ -26,10 +26,8 @@ func writeRepr(sb *strings.Builder, ast any) error {
 	switch node := ast.(type) {
 	case typ.Bool:
 		sb.WriteString(strconv.FormatBool(bool(node)))
-	case typ.Builtin:
-		sb.WriteString("<builtin function>")
-	case typ.Closure:
-		sb.WriteString("<function>")
+	case typ.Fun:
+		sb.WriteString(node.Repr())
 	case typ.Int:
 		sb.WriteString(strconv.FormatInt(int64(node), 10))
 	case typ.Keyword:

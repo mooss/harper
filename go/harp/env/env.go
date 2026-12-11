@@ -8,8 +8,11 @@ import (
 	"github.com/mooss/harper/go/lib/math"
 )
 
+// fn converts a raw function into a Harp builtin.
+func fn(impl func(...any) (any, error)) typ.Fun { return typ.NewBuiltinFun(impl) }
+
 // ii converts a function with two arguments and a single result to typ.Builtin.
-func ii[A, B, R any](fn func(A, B) R) typ.Builtin { return fun.II[typ.Builtin](fn) }
+func ii[A, B, R any](impl func(A, B) R) typ.Fun { return fn(fun.II(impl)) }
 
 // MkEnv creates a default Harp environment.
 func MkEnv() *typ.Env {
@@ -17,10 +20,10 @@ func MkEnv() *typ.Env {
 		//////////
 		// Math //
 
-		"+": fun.Fold[typ.Builtin](math.Add[typ.Int], 1),
-		"/": fun.FoldE[typ.Builtin](math.Div[typ.Int], 2),
-		"*": fun.Fold[typ.Builtin](math.Mul[typ.Int], 1),
-		"-": fun.UnaryOrFold[typ.Builtin](math.Neg[typ.Int], math.Sub[typ.Int], 2),
+		"+": fn(fun.Fold(math.Add[typ.Int], 1)),
+		"/": fn(fun.FoldE(math.Div[typ.Int], 2)),
+		"*": fn(fun.Fold(math.Mul[typ.Int], 1)),
+		"-": fn(fun.UnaryOrFold(math.Neg[typ.Int], math.Sub[typ.Int], 2)),
 
 		"<":  ii(math.Lt[typ.Int, typ.Bool]),
 		"<=": ii(math.Leq[typ.Int, typ.Bool]),

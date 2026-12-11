@@ -17,7 +17,7 @@ func Eval(node any, envr *typ.Env) (any, error) {
 	switch val := node.(type) {
 	case typ.Bool, typ.Int, typ.Keyword, typ.String:
 		return val, nil
-	case typ.Builtin, typ.Closure, typ.Special:
+	case typ.Fun, typ.Special:
 		return nil, loc.FmtErr("cannot evaluate %#q", damn.Must(Repr(val)))
 	case typ.List:
 		if len(val) == 0 {
@@ -31,10 +31,8 @@ func Eval(node any, envr *typ.Env) (any, error) {
 		var res any
 
 		switch op := op.(type) {
-		case typ.Builtin:
-			res, err = evalFun(envr, op, val[1:])
-		case typ.Closure:
-			res, err = evalFun(envr, op, val[1:])
+		case typ.Fun:
+			res, err = evalFun(envr, op.Impl, val[1:])
 		case typ.Special:
 			res, err = op(envr, val[1:]...)
 		default:
