@@ -81,6 +81,8 @@ func mkSym(tok Token) (any, error) {
 		return typ.Bool(true), nil
 	case "false":
 		return typ.Bool(false), nil
+	case "void":
+		return typ.Void{}, nil
 	}
 	if len(text) > 0 && text[0] == ':' {
 		return typ.Keyword(text[1:]), nil

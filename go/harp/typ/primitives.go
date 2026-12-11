@@ -27,6 +27,9 @@ type String string
 // Symbol is a Harp symbol taking a value in an environment.
 type Symbol string
 
+// Void is nothingness.
+type Void struct{}
+
 //////////////////////
 // Function details //
 

@@ -16,13 +16,15 @@
 ""
 ; => ""
 
-; Bools and keywords self-evaluate.
+; Bools, keywords and void self-evaluate.
 true
 ; => true
 false
 ; => false
 :kw
 ; => :kw
+void
+; => <void>
 
 ; Comparisons: all true cases.
 (< 1 2)
@@ -72,7 +74,7 @@ false
 +
 ; => <builtin function>
 def
-; => <internal special form>
+; => <builtin special form>
 
 ;;;;;;;;;;;;;;;;;;;;;
 ;; Expected errors ;;

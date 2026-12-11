@@ -15,7 +15,7 @@ import (
 func Eval(node any, envr *typ.Env) (any, error) {
 	node, loc := typ.Valoc(node)
 	switch val := node.(type) {
-	case typ.Bool, typ.Int, typ.Keyword, typ.String:
+	case typ.Bool, typ.Int, typ.Keyword, typ.String, typ.Void:
 		return val, nil
 	case typ.Fun, typ.Special:
 		return nil, loc.FmtErr("cannot evaluate %#q", damn.Must(Repr(val)))

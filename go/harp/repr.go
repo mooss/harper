@@ -38,9 +38,11 @@ func writeRepr(sb *strings.Builder, ast any) error {
 	case typ.String:
 		sb.WriteString(lib.Quote(string(node)))
 	case typ.Special:
-		sb.WriteString("<internal special form>")
+		sb.WriteString("<builtin special form>")
 	case typ.Symbol:
 		sb.WriteString(string(node))
+	case typ.Void:
+		sb.WriteString("<void>")
 	default:
 		return fmt.Errorf("repr: unsupported type %#T", ast)
 	}

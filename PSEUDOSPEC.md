@@ -19,17 +19,17 @@ This is meant to be a quick and convenient reference, not a complete specificati
 
 ## Values
 
-The reader produces *integers*, *strings*, *booleans*, *keywords*, *symbols*, and *lists*.
-At runtime, Harp also has builtins, special forms, and closures.
+The reader produces *integers*, *strings*, *booleans*, *void*, *keywords*, *symbols*, and *lists*.
+At runtime, Harp also has functions and special forms.
 
 ## Evaluation
 
-- *Integers*, *strings*, *booleans*, and *keywords* evaluate to themselves.
+- *Integers*, *strings*, *booleans*, *void* and *keywords* evaluate to themselves.
 - A *symbol* evaluates by looking up its name in the environment.
-- *Builtins*, *special forms* and *closures* cannot be evaluated (they are only called when at the head of a list).
+- *Functions* and *special forms* cannot be evaluated (they are only called when at the head of a list).
 - *empty lists* also cannot be evaluated.
 - *Non empty lists* evaluate the head and depending on its type:
-  - A *builtin* or *closure* receives arguments evaluated from left to right.
+  - A *function* receives arguments evaluated from left to right.
   - A *special form* receives the environment and the unevaluated arguments.
   - Any other operator value is an error.
 
@@ -60,16 +60,19 @@ Division by zero panics.
 
 ### Special forms
 
-| Form                            | Behavior                                          |
-|---------------------------------|---------------------------------------------------|
-| `(def symbol value)`            | Define a global variable                          |
-| `(let (symbol value ...) body)` | Evaluate `body` with temporary local variables    |
-| `(fun (param ...) body)`        | Create closure capturing current environment      |
-| `(fun (param ... & rest) body)` | Variadic closure, `rest` binds extra args as list |
+| Form                            | Behavior                                           |
+|---------------------------------|----------------------------------------------------|
+| `(def symbol value)`            | Define a global variable                           |
+| `(let (symbol value ...) body)` | Evaluate `body` with temporary local variables     |
+| `(fun (param ...) body)`        | Harp function capturing current environment        |
+| `(fun (param ... & rest) body)` | Variadic Harp function, extra args bound in `rest` |
+| `(if cond then else?)`          | Evaluate `then` if truthy, else `else` or void     |
+
+Only `false` is falsy, everything else is truthy.
 
 ## Known gaps
 
 - `quote` sigil wraps forms but `quote` is NYI so quoting is currently unusable.
-- No conditionals or TCO.
+- No TCO.
 - Division by zero panics rather than erroring.
 - No floats, nil, collections beyond lists.

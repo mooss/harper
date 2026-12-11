@@ -8,11 +8,14 @@ import (
 	"github.com/mooss/harper/go/lib/math"
 )
 
-// fn converts a raw function into a Harp builtin.
+// fn converts a Go function into a Harp builtin.
 func fn(impl func(...any) (any, error)) typ.Fun { return typ.NewBuiltinFun(impl) }
 
 // ii converts a function with two arguments and a single result to typ.Builtin.
 func ii[A, B, R any](impl func(A, B) R) typ.Fun { return fn(fun.II(impl)) }
+
+// sp converts a Go function into a Harp special form.
+func sp(impl func(*typ.Env, ...any) (any, error)) typ.Special { return impl }
 
 // MkEnv creates a default Harp environment.
 func MkEnv() *typ.Env {
@@ -37,5 +40,6 @@ func MkEnv() *typ.Env {
 		"let": spe.IIE(spe.Let),
 
 		"fun": spe.IIE(spe.Fun),
+		"if":  sp(spe.If),
 	})
 }
